@@ -16,6 +16,8 @@ const NOMI: Record<string, string> = {
   Lega: 'Lega', A: 'Azione', IV: 'Italia Viva', '+E': '+Europa', NM: 'Noi Moderati', ScN: 'Sud chiama Nord',
 };
 type Sondaggio = { istituto: string; committente: string | null; dal: string; al: string; campione: number | null; partiti: Record<string, number>; campoLargo: number | null; centrodestra: number | null; fonte: string; link: string };
+/** "https://www.ansa.it/..." -> "ansa.it" */
+const sito = (link: string) => link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
 type Vista = { titolo: string; sotto: string; partiti: { nome: string; valore: number; variazione: number | null }[]; coalizioni: { nome: string; valore: number }[]; nota: string; link: string; fonte: string };
 const breve = (iso: string) => dataIt(iso, { day: 'numeric', month: 'short' });
 
@@ -28,7 +30,7 @@ const vistaDi = (x: Sondaggio): Vista => ({
   sotto: `Interviste ${x.dal === x.al ? `del ${dataIt(x.al)}` : `dal ${breve(x.dal)} al ${dataIt(x.al)}`}${x.campione ? ` · ${x.campione.toLocaleString('it-IT')} persone` : ''}`,
   partiti: Object.entries(x.partiti).map(([k, valore]) => ({ nome: NOMI[k] ?? k, valore, variazione: null })).sort((a, b) => b.valore - a.valore),
   coalizioni: [...(x.campoLargo ? [{ nome: 'Campo largo', valore: x.campoLargo }] : []), ...(x.centrodestra ? [{ nome: 'Centrodestra', valore: x.centrodestra }] : [])].sort((a, b) => b.valore - a.valore),
-  nota: 'Sondaggio di un solo istituto: confrontalo con gli altri qui sopra prima di trarre conclusioni.', link: x.link, fonte: x.fonte,
+  nota: 'Sondaggio di un solo istituto: confrontalo con gli altri qui sopra prima di trarre conclusioni.', link: x.link, fonte: x.fonte === 'Wikipedia' ? `${sito(x.link)} (dati raccolti da Wikipedia)` : x.fonte,
 });
 
 export default function Sondaggi() {
@@ -114,7 +116,7 @@ export default function Sondaggi() {
       </View>
 
       <LinkEsterno label={`Leggi la fonte: ${v.fonte}`} onPress={() => Linking.openURL(v.link)} />
-      <Note>Si aggiornano da soli più volte al giorno, un sondaggio per istituto. Quando la fonte è Wikipedia i dati sono di chi la scrive (licenza CC BY-SA) e passano un controllo automatico. I sondaggi ufficiali si possono consultare anche sul sito sondaggipoliticoelettorali.it della Presidenza del Consiglio.</Note>
+      <Note>Si aggiornano da soli più volte al giorno, un sondaggio per istituto. I dati raccolti da Wikipedia sono opera di chi la scrive (licenza CC BY-SA) e passano un controllo automatico. I sondaggi ufficiali si possono consultare anche sul sito sondaggipoliticoelettorali.it della Presidenza del Consiglio.</Note>
     </Screen>
   );
 }
