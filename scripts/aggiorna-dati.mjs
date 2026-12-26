@@ -30,7 +30,7 @@ let ultimaRichiesta = 0;
 async function sparqlSenato(q, tentativi = 4) {
   const url = 'https://dati.senato.it/sparql?query=' + encodeURIComponent(q) + '&format=' + encodeURIComponent('application/sparql-results+json');
   for (let giro = 1; ; giro++) {
-    await pausa(Math.max(0, ultimaRichiesta + 500 - Date.now()));
+    await pausa(Math.max(0, ultimaRichiesta + 800 - Date.now()));
     ultimaRichiesta = Date.now();
     try {
       const j = await get(url, 'json');
@@ -164,12 +164,12 @@ SELECT DISTINCT ?v ?ddl ?idDdl ?titolo ?breve ?fase ?stato WHERE {
 } LIMIT 9000`;
 
 // I voti di fiducia non hanno il collegamento alla legge: il numero del ddl è scritto nel titolo del voto.
-const qDdlPerNumero = (numeri) => `PREFIX osr: <http://dati.senato.it/osr/>
-SELECT ?ddl ?idDdl ?titolo ?breve ?fase ?dataPres WHERE {
- ?ddl a osr:Ddl; osr:legislatura 19; osr:fase ?fase; osr:titolo ?titolo; osr:idDdl ?idDdl .
+const Q_APPROVATI = `PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?ddl ?idDdl ?titolo ?breve ?fase ?dataPres WHERE {
+ ?ddl a osr:Ddl; osr:legislatura 19; osr:fase ?fase; osr:titolo ?titolo; osr:idDdl ?idDdl; osr:statoDdl ?stato .
+ FILTER(REGEX(STR(?stato), "^appr") && REGEX(STR(?fase), "^S"))
  OPTIONAL { ?ddl osr:titoloBreve ?breve } OPTIONAL { ?ddl osr:dataPresentazione ?dataPres }
- FILTER(STR(?fase) IN (${numeri.flatMap((n) => ['', '-B', '-D'].map((x) => `"S.${n}${x}"`)).join(', ')}))
-}`;
+} LIMIT 5000`;
 export const numeroDdl = (etichetta) => etichetta.match(/(?:legge|ddl|a\.?\s?s)\.?\s*(?:n\.?)?\s*(\d{1,4})\b/i)?.[1] ?? null;
 const maiuscola = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Titoli più leggibili: "d-l 190/2026 - …" e "Conversione in legge… del decreto-legge … n. 190, recante …" → "Decreto-legge 190/2026: …". */
@@ -255,19 +255,25 @@ async function senato(vecchio) {
   const elenco = [...perVoto.values()].sort((a, b) => b.data.localeCompare(a.data) || numeroVoto(b) - numeroVoto(a)).slice(0, MAX_VOTI);
 
   // Collega i voti di fiducia alla loro legge.
-  const numeri = [...new Set(elenco.filter((v) => !v.ddl).map((v) => numeroDdl(v.lab)).filter(Boolean))];
-  if (numeri.length) {
+  if (elenco.some((v) => !v.ddl && numeroDdl(v.lab))) {
     try {
-      const righeDdl = [];
-      for (let i = 0; i < numeri.length; i += 40) righeDdl.push(...await sparqlSenato(qDdlPerNumero(numeri.slice(i, i + 40))));
+      const approvati = await sparqlSenato(Q_APPROVATI);
       for (const v of elenco) {
         const n = v.ddl ? null : numeroDdl(v.lab);
         if (!n) continue;
-        const d = righeDdl.filter((x) => new RegExp(`^S\\.${n}(-|$)`).test(x.fase) && (!x.dataPres || x.dataPres <= v.data))
+        const d = approvati.filter((x) => new RegExp(`^S\\.${n}(-|$)`).test(x.fase) && (!x.dataPres || x.dataPres <= v.data))
           .sort((x, y) => String(y.dataPres ?? '').localeCompare(String(x.dataPres ?? '')))[0];
         if (d) Object.assign(v, { ddl: d.ddl, idDdl: d.idDdl, titolo: d.titolo, breve: d.breve, fase: d.fase });
       }
-    } catch (e) { console.warn('  ! leggi dei voti di fiducia non collegate:', e.message); }
+    } catch (e) { console.warn('  ! leggi dei voti di fiducia non scaricate:', e.message); }
+    // Se la richiesta non riesce, riprendiamo il collegamento dall'ultima volta.
+    const prima = new Map((vecchio?.voti ?? []).filter((v) => v.ddl).map((v) => [v.id, v]));
+    for (const v of elenco) {
+      const p = v.ddl ? null : prima.get(v.v.split('/').pop());
+      if (p) Object.assign(v, { ddl: p.scheda ? `/ddl/${p.scheda}` : null, idDdl: p.ddl, titolo: p.titoloCompleto, breve: p.titolo, fase: p.fase });
+    }
+    const senza = elenco.filter((v) => !v.ddl && numeroDdl(v.lab)).length;
+    if (senza) console.warn(`  ! ${senza} voti di fiducia senza la loro legge`);
   }
   const voti = elenco.map((v) => ({
     id: v.v.split('/').pop(),
@@ -281,6 +287,25 @@ async function senato(vecchio) {
     esito: v.esito,
     favorevoli: Number(v.fav), contrari: Number(v.con), astenuti: Number(v.ast ?? 0),
   }));
+
+  console.log('Senato: attività dei senatori…');
+  const attivita = new Map([...visti.keys()].map((k) => [k, { firme: [], commissioni: [], interventi: null }]));
+  try {
+    const viste = new Set();
+    for (const x of (await sparqlSenato(Q_FIRME)).sort((a, b) => String(b.data ?? '').localeCompare(String(a.data ?? '')))) {
+      const a = attivita.get(x.s); if (!a || viste.has(x.s + x.id)) continue;
+      viste.add(x.s + x.id); a.firme.push(x);
+    }
+    for (const x of await sparqlSenato(Q_COMMISSIONI)) {
+      const a = attivita.get(x.s); if (!a) continue;
+      const nome = x.breve && !x.titolo.toLowerCase().includes(x.breve.toLowerCase()) ? `${x.titolo} (${x.breve})` : x.titolo;
+      if (!a.commissioni.some((c) => c.nome === nome)) a.commissioni.push({ nome, carica: x.carica && x.carica !== 'Membro' ? x.carica : null });
+    }
+    for (const x of await sparqlSenato(Q_INTERVENTI)) { const a = attivita.get(x.s); if (a) a.interventi = Number(x.n); }
+  } catch (e) {
+    console.warn('  ! attività non scaricate, tengo quelle di prima:', e.message);
+    attivita.clear();
+  }
 
   // Come ha votato ogni senatore: una lettera per votazione.
   // F = sì, C = no, A = astenuto, P = presiedeva la seduta, N = presente ma non ha votato,
@@ -331,24 +356,6 @@ SELECT ?p ?s WHERE { <${v.v}> ?p ?s . FILTER(?p IN (${Object.keys(LETTERE).map((
   console.log(`\n  ${fatte} votazioni nuove lette, ${voti.length - coda.length} già in archivio${saltate ? `, ${saltate} rimandate al prossimo aggiornamento${motivo ? ` (${motivo})` : ''}` : ''}`);
   // Con troppi buchi una percentuale di presenze non sarebbe onesta.
   const copertura = voti.length ? 1 - saltate / voti.length : 0;
-  console.log('Senato: attività dei senatori…');
-  const attivita = new Map([...visti.keys()].map((k) => [k, { firme: [], commissioni: [], interventi: null }]));
-  try {
-    const viste = new Set();
-    for (const x of (await sparqlSenato(Q_FIRME)).sort((a, b) => String(b.data ?? '').localeCompare(String(a.data ?? '')))) {
-      const a = attivita.get(x.s); if (!a || viste.has(x.s + x.id)) continue;
-      viste.add(x.s + x.id); a.firme.push(x);
-    }
-    for (const x of await sparqlSenato(Q_COMMISSIONI)) {
-      const a = attivita.get(x.s); if (!a) continue;
-      const nome = x.breve && !x.titolo.toLowerCase().includes(x.breve.toLowerCase()) ? `${x.titolo} (${x.breve})` : x.titolo;
-      if (!a.commissioni.some((c) => c.nome === nome)) a.commissioni.push({ nome, carica: x.carica && x.carica !== 'Membro' ? x.carica : null });
-    }
-    for (const x of await sparqlSenato(Q_INTERVENTI)) { const a = attivita.get(x.s); if (a) a.interventi = Number(x.n); }
-  } catch (e) {
-    console.warn('  ! attività non scaricate, tengo quelle di prima:', e.message);
-    attivita.clear();
-  }
   const corto = (t) => (t.length > 150 ? t.slice(0, 147).replace(/\s\S*$/, '') + '…' : t);
 
   const membri = [...visti.values()].map((r) => {
@@ -486,7 +493,9 @@ async function leggi() {
 async function recenti() {
   try {
     const d = JSON.parse(await readFile(OUT, 'utf8'));
-    return Boolean(d.senato?.voti?.[0]?.tipo) && Date.now() - new Date(d.aggiornato).getTime() < 5 * 3600000;
+    const s = d.senato;
+    const completi = s?.voti?.[0]?.tipo && s.membri.every((m) => !m.voti.includes('?')) && s.membri.some((m) => m.attivita) && !s.voti.some((v) => v.tipo === 'fiducia' && !v.ddl && numeroDdl(v.titolo));
+    return Boolean(completi) && Date.now() - new Date(d.aggiornato).getTime() < 5 * 3600000;
   } catch { return false; }
 }
 async function main() {
