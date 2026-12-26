@@ -30,7 +30,7 @@ export default function Quiz() {
   const manda = async () => { if ((await condividi(`Ho fatto ${punti} su ${tot} al quiz di Politeca sul Parlamento. Fai di meglio?`, '/quiz')) === 'copiato') { setCopiato(true); setTimeout(() => setCopiato(false), 2000); } };
 
   return (
-    <Screen gap={14}>
+    <Screen fissa gap={14}>
       <Back label="Scopri" />
       <Title>{QUIZ.titolo}</Title>
 

@@ -24,7 +24,7 @@ export default function Oggi() {
   const statoNews = news.caricamento ? 'Aggiorno…' : news.errore ? 'Non raggiungibili' : news.quando ? `Controllate ${quanto(news.quando)}` : 'Controllate';
 
   return (
-    <Screen refreshing={news.caricamento && news.notizie.length > 0} onRefresh={news.aggiorna}>
+    <Screen onRefresh={news.aggiorna}>
       <View style={s.rowBetween}>
         <View style={s.row}>
           <Logo />

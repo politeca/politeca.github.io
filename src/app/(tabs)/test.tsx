@@ -46,7 +46,7 @@ export default function Test() {
 
   if (inizio) {
     return (
-      <Screen gap={14}>
+      <Screen fissa gap={14}>
         <Title>Test</Title>
         <Card padding={20} style={{ gap: 12, backgroundColor: C.card2 }}>
           <Pill label={`${PROPOSTE.length} PROPOSTE CONCRETE`} bg={C.coral} style={{ alignSelf: 'flex-start' }} />
@@ -66,7 +66,7 @@ export default function Test() {
   }
 
   return (
-    <Screen gap={14}>
+    <Screen fissa gap={14}>
       <View style={s.rowBetween}>
         <Pressable onPress={() => (i === 0 ? setInizio(true) : setI(i - 1))} accessibilityLabel="Indietro" style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
           <Feather name="chevron-left" size={20} color={C.white} />

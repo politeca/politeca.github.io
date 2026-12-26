@@ -85,7 +85,7 @@ export function leggiRss(xml: string, fonte: (typeof FONTI)[number]): Notizia[] 
  */
 type Raccolta = { notizie: Notizia[]; fontiOk: number; quando: Date };
 async function scaricaNotizieWeb(): Promise<Raccolta> {
-  const r = await fetch(`${URL_NOTIZIE}?t=${Math.floor(Date.now() / 60000)}`);
+  const r = await fetch(`${URL_NOTIZIE}?t=${Math.floor(Date.now() / 10000)}`);
   if (!r.ok) throw new Error(String(r.status));
   const j = (await r.json()) as { aggiornato?: string; fontiOk: number; notizie: (Omit<Notizia, 'data'> & { data: string })[] };
   return { quando: new Date(j.aggiornato ?? Date.now()), fontiOk: j.fontiOk, notizie: j.notizie.map((n) => ({ ...n, data: new Date(n.data) })) };

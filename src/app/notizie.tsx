@@ -16,7 +16,7 @@ export default function Notizie() {
   const lista = news.notizie.filter((n) => (filtro === 'Tutte' || n.categoria === filtro) && (!fonte || n.fonte === fonte));
 
   return (
-    <Screen gap={12} refreshing={news.caricamento && news.notizie.length > 0} onRefresh={news.aggiorna}>
+    <Screen gap={12} onRefresh={news.aggiorna}>
       <Back label="Oggi" />
       <Title>Notizie</Title>
       <FilaChip>

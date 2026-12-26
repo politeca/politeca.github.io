@@ -12,6 +12,7 @@ import { AppState, Platform, View } from 'react-native';
 
 import { InstallaBanner } from '@/components/InstallaBanner';
 import { caricaDatiSalvati, scaricaDatiNuovi } from '@/data/aggiornamento';
+import { alDatiNuovi } from '@/data/aggiornaTutto';
 import { C } from '@/theme';
 
 export default function RootLayout() {
@@ -43,7 +44,9 @@ export default function RootLayout() {
     const controlla = () => scaricaDatiNuovi().then((nuovi) => { if (nuovi) setInAttesa(true); });
     controlla();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') controlla(); });
-    return () => sub.remove();
+    const nuovi = () => setInAttesa(true);
+    alDatiNuovi.add(nuovi);
+    return () => { sub.remove(); alDatiNuovi.delete(nuovi); };
   }, []);
 
   // I dati nuovi si vedono subito se sei nella pagina Oggi; altrimenti aspettiamo che ci torni,

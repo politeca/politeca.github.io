@@ -1,5 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Back, Card, Chip, FilaChip, LinkEsterno, Note, Screen, Section, T, Title, s } from '@/components/ui';
@@ -36,11 +36,11 @@ const vistaDi = (x: Sondaggio): Vista => ({
 export default function Sondaggi() {
   const [elenco, setElenco] = useState<Sondaggio[]>(inclusi.sondaggi as unknown as Sondaggio[]);
   const [scelto, setScelto] = useState<string | null>(null); // null = il più recente
-  useEffect(() => {
-    fetch(`${URL_SONDAGGI}?t=${Math.floor(Date.now() / 600000)}`).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  const carica = useCallback((ogni = 600000) =>
+    fetch(`${URL_SONDAGGI}?t=${Math.floor(Date.now() / ogni)}`).then((r) => (r.ok ? r.json() : null)).then((d) => {
       if (Array.isArray(d?.sondaggi) && d.sondaggi.length && d.sondaggi[0].al >= inclusi.sondaggi[0].al) setElenco(d.sondaggi);
-    }).catch(() => { /* senza rete restano quelli inclusi */ });
-  }, []);
+    }).catch(() => { /* senza rete restano quelli inclusi */ }), []);
+  useEffect(() => { carica(); }, [carica]);
   if (sondaggiVietati()) {
     return (
       <Screen gap={12}>
@@ -59,7 +59,7 @@ export default function Sondaggi() {
   const altri = Math.max(0, 100 - v.partiti.reduce((a, x) => a + x.valore, 0));
 
   return (
-    <Screen gap={12}>
+    <Screen gap={12} onRefresh={() => carica(10000)}>
       <Back label="Scopri" />
       <Title>Sondaggi</Title>
       <T size={13} weight="semi" color={C.greyLight}>Scegli l'istituto: il primo è sempre il più recente.</T>

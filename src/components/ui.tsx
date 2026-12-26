@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { condividi } from '@/condividi';
+import { aggiornaTutto } from '@/data/aggiornaTutto';
 import { useFoto } from '@/data/foto';
 import type { Presenze as DatiPresenze, VotoEspresso } from '@/data/parlamento';
 import { C, F, LARGHEZZA_MAX } from '@/theme';
+import { TiraPerAggiornare } from './TiraPerAggiornare';
 
 export type IconName = keyof typeof Feather.glyphMap;
 
@@ -27,7 +29,13 @@ export function T({ children, size = 14, weight = 'bold', color = C.white, style
 export const alCambioSezione = new Set<() => void>();
 
 /** Contenitore di ogni schermata: sfondo blu notte e scorrimento. */
-export function Screen({ children, gap = 16, refreshing, onRefresh }: { children: ReactNode; gap?: number; refreshing?: boolean; onRefresh?: () => void }) {
+export function Screen({ children, gap = 16, onRefresh, fissa }: {
+  children: ReactNode; gap?: number;
+  onRefresh?: () => unknown; // cosa riscaricare in questa pagina quando la si tira giù (oltre ai dati comuni)
+  fissa?: boolean; // niente "tira per aggiornare": serve nel test e nel quiz, per non perdere le risposte
+}) {
+  const [gira, setGira] = useState(false);
+  const aggiorna = () => aggiornaTutto(onRefresh);
   // Toccando un'icona della barra in basso si riparte sempre dall'inizio della pagina:
   // con uno scorrimento morbido se ci sei già sopra, subito se arrivi da un'altra sezione.
   const scorri = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -42,11 +50,12 @@ export function Screen({ children, gap = 16, refreshing, onRefresh }: { children
   }, [nav]);
   return (
     <SafeAreaView edges={['top']} style={s.screen}>
+      {Platform.OS === 'web' && !fissa ? <TiraPerAggiornare nodo={() => (scorri.current?.getScrollableNode?.() ?? null) as unknown as HTMLElement | null} azione={aggiorna} /> : null}
       <ScrollView
         ref={scorri}
         contentContainerStyle={[s.scroll, { gap }]}
         showsVerticalScrollIndicator={false}
-        refreshControl={onRefresh ? <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} tintColor={C.yellow} colors={[C.yellow]} /> : undefined}
+        refreshControl={Platform.OS !== 'web' && !fissa ? <RefreshControl refreshing={gira} onRefresh={() => { setGira(true); aggiorna().finally(() => setGira(false)); }} tintColor={C.yellow} colors={[C.yellow]} /> : undefined}
       >
         {children}
       </ScrollView>

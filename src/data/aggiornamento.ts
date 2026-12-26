@@ -34,8 +34,8 @@ async function scarica(url: string, ms: number) {
 }
 
 /** Chiede al server se ci sono dati più nuovi (poche lettere) e solo in quel caso li scarica tutti. */
-export async function scaricaDatiNuovi(): Promise<boolean> {
-  if (!URL_DATI || Date.now() - ultimoControllo < PAUSA) return false;
+export async function scaricaDatiNuovi(forza = false): Promise<boolean> {
+  if (!URL_DATI || (!forza && Date.now() - ultimoControllo < PAUSA)) return false;
   ultimoControllo = Date.now();
   try {
     const versione = await scarica(`${URL_VERSIONE}?t=${Date.now()}`, 10000);
