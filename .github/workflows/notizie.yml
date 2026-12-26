@@ -16,7 +16,7 @@ concurrency:
 jobs:
   notizie:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 58
     steps:
       - name: Prendi lo script delle notizie
         uses: actions/checkout@v4
@@ -27,24 +27,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node codice/scripts/notizie.mjs "$RUNNER_TEMP/notizie.json"
-      # Il sito si prende per ultimo e si riprova se nel frattempo è stato ripubblicato.
-      - name: Pubblica
+      # GitHub avvia i lavori programmati circa una volta all'ora, non ogni 15 minuti:
+      # per questo ogni avvio controlla le notizie quattro volte, a 14 minuti di distanza.
+      - name: Controlla e pubblica
         env:
           TOKEN: ${{ github.token }}
         run: |
-          for giro in 1 2 3; do
-            rm -rf sito
-            git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sito || { echo "Il sito non è ancora pubblicato: prima avvia 'Sito e dati'."; exit 0; }
-            mkdir -p sito/dati && cp "$RUNNER_TEMP/notizie.json" sito/dati/notizie.json
-            cd sito
-            git config user.name "politeca-bot"
-            git config user.email "politeca-bot@users.noreply.github.com"
-            git add dati/notizie.json
-            git diff --cached --quiet && exit 0
-            git commit --quiet -m "Notizie $(date -u +'%H:%M')"
-            git push --quiet origin gh-pages && exit 0
-            cd ..
-            sleep 5
+          pubblica() {
+            for prova in 1 2 3; do
+              rm -rf sito
+              # Il sito si prende per ultimo e si riprova se nel frattempo è stato ripubblicato.
+              git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sito || { sleep 5; continue; }
+              mkdir -p sito/dati && cp "$RUNNER_TEMP/notizie.json" sito/dati/notizie.json
+              git -C sito config user.name "politeca-bot"
+              git -C sito config user.email "politeca-bot@users.noreply.github.com"
+              git -C sito add dati/notizie.json
+              git -C sito diff --cached --quiet && return 0
+              git -C sito commit --quiet -m "Notizie $(date -u +'%H:%M')"
+              git -C sito push --quiet origin gh-pages && return 0
+              sleep 5
+            done
+            return 1
+          }
+          riusciti=0
+          for giro in 1 2 3 4; do
+            if node codice/scripts/notizie.mjs "$RUNNER_TEMP/notizie.json" && pubblica; then
+              riusciti=$((riusciti + 1))
+              echo "Giro $giro: pubblicato"
+            else
+              echo "::warning::Giro $giro non riuscito"
+            fi
+            [ "$giro" -lt 4 ] && sleep 840
           done
-          exit 1
+          [ "$riusciti" -gt 0 ]
