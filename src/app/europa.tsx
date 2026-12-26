@@ -65,7 +65,7 @@ export default function Europa() {
             const g = gruppi.find((x) => x.sigla === m.gruppo);
             return (
               <Card key={m.id} padding={12} style={s.row}>
-                <Avatar initials={(m.nome[0] + m.cognome[0]).toUpperCase()} ring={g?.colore ?? C.grey} />
+                <Avatar initials={(m.nome[0] + m.cognome[0]).toUpperCase()} ring={g?.colore ?? C.grey} nome={m.nome} />
                 <View style={{ flex: 1 }}>
                   <T size={14}>{m.nome}</T>
                   <T size={11} weight="semi" color={C.grey}>{g?.nome ?? m.gruppo}</T>

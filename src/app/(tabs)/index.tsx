@@ -21,7 +21,7 @@ export default function Oggi() {
   const seg = useSeguiti();
   const notizie = news.notizie.filter((n) => filtro === 'Tutte' || n.categoria === filtro);
   const oggi = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
-  const statoNews = news.caricamento ? 'Aggiorno…' : news.errore ? 'Non raggiungibili' : news.quando ? `Aggiornate ${quanto(news.quando)}` : 'Aggiornate';
+  const statoNews = news.caricamento ? 'Aggiorno…' : news.errore ? 'Non raggiungibili' : news.quando ? `Controllate ${quanto(news.quando)}` : 'Controllate';
 
   return (
     <Screen refreshing={news.caricamento && news.notizie.length > 0} onRefresh={news.aggiorna}>
@@ -124,6 +124,7 @@ export default function Oggi() {
         </View>
         <FilaChip>{FILTRI.map((f) => <Chip key={f} label={f} on={filtro === f} onPress={() => setFiltro(f)} />)}</FilaChip>
         {news.caricamento && news.notizie.length === 0 ? <ActivityIndicator color={C.yellow} style={{ marginVertical: 20 }} /> : null}
+        {notizie[0] && Date.now() - notizie[0].data.getTime() > 6 * 3600000 ? <T size={11} weight="semi" color={C.grey}>Le fonti non hanno pubblicato altro nelle ultime ore: succede di notte e nei giorni festivi.</T> : null}
         {notizie.slice(0, 6).map((n) => <NotiziaCard key={n.id} n={n} />)}
         {!news.caricamento && notizie.length === 0 ? (
           <Card style={{ gap: 10 }}>

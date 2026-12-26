@@ -1,0 +1,118 @@
+{
+ "controllato": "2026-12-26",
+ "sondaggi": [
+  {
+   "istituto": "Termometro Politico",
+   "committente": null,
+   "dal": "2026-12-22",
+   "al": "2026-12-24",
+   "campione": 3900,
+   "partiti": {
+    "FdI": 27.8,
+    "PD": 20,
+    "M5S": 12.4,
+    "FI": 7,
+    "FN": 5.5,
+    "AVS": 6.1,
+    "Lega": 5.4,
+    "A": 3,
+    "IV": 2.3
+   },
+   "campoLargo": 44.8,
+   "centrodestra": 43.2,
+   "fonte": "Termometro Politico",
+   "link": "https://www.termometropolitico.it/90125_sondaggi-politici-tp-24-12-2026.html"
+  },
+  {
+   "istituto": "SWG",
+   "committente": "La7",
+   "dal": "2026-12-16",
+   "al": "2026-12-21",
+   "campione": 1200,
+   "partiti": {
+    "FdI": 28.4,
+    "PD": 20,
+    "M5S": 13.4,
+    "FI": 6.9,
+    "FN": 5.8,
+    "AVS": 6,
+    "Lega": 5.9,
+    "A": 3.7,
+    "IV": 2.2,
+    "+E": 1.2,
+    "NM": 1.4,
+    "ScN": 1.0
+   },
+   "campoLargo": 44.6,
+   "centrodestra": 43.6,
+   "fonte": "QuiFinanza",
+   "link": "https://quifinanza.it/politica/sondaggi-politici-23-dicembre-2026/1029079/"
+  },
+  {
+   "istituto": "YouTrend",
+   "committente": "Sky TG24",
+   "dal": "2026-12-19",
+   "al": "2026-12-21",
+   "campione": 1610,
+   "partiti": {
+    "FdI": 27.4,
+    "PD": 19.9,
+    "M5S": 13.7,
+    "FI": 6.8,
+    "FN": 5.8,
+    "AVS": 6.8,
+    "Lega": 5.3,
+    "A": 3.2,
+    "IV": 2.6
+   },
+   "campoLargo": 44.8,
+   "centrodestra": 40.9,
+   "fonte": "Sky TG24",
+   "link": "https://tg24.sky.it/politica/2026/12/23/sondaggio-youtrend-armi-ucraina-italiani"
+  },
+  {
+   "istituto": "Demopolis",
+   "committente": "La7",
+   "dal": "2026-12-17",
+   "al": "2026-12-18",
+   "campione": 2000,
+   "partiti": {
+    "FdI": 28,
+    "PD": 20.5,
+    "M5S": 13.4,
+    "FI": 7,
+    "FN": 6.2,
+    "AVS": 6.3,
+    "Lega": 6,
+    "A": 3,
+    "IV": 2.2
+   },
+   "campoLargo": 44.5,
+   "centrodestra": 43.0,
+   "fonte": "BiDiMedia",
+   "link": "https://sondaggibidimedia.com/sondaggio-dempolis-19-dicembre-2026/"
+  },
+  {
+   "istituto": "Ipsos",
+   "committente": "Corriere della Sera",
+   "dal": "2026-12-14",
+   "al": "2026-12-17",
+   "campione": 1000,
+   "partiti": {
+    "FdI": 26.7,
+    "PD": 18.8,
+    "M5S": 15.4,
+    "FI": 6.6,
+    "FN": 7.8,
+    "AVS": 6.2,
+    "Lega": 5,
+    "A": 3.7,
+    "IV": 2.1
+   },
+   "campoLargo": 44.2,
+   "centrodestra": 40.1,
+   "fonte": "ANSA",
+   "link": "https://www.ansa.it/sito/notizie/politica/2026/12/19/sondaggio-ipsos-fdi-risale-al-267-il-pd-sotto-il-19-e-cala-il-m5s_49ecf938-1722-4616-81f7-afd8fea82d60.html"
+  }
+ ]
+}

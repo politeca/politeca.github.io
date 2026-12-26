@@ -11,7 +11,7 @@ const DATI: [string, string, string][] = [
   ['Deputati e presenze', 'Sito della Camera (camera.it)', 'https://www.camera.it/deputati/statistiche_voto'],
   ['Governo', 'governo.it', 'https://www.governo.it/it/ministri-e-sottosegretari'],
   ['Eurodeputati', 'Open data del Parlamento europeo', 'https://data.europarl.europa.eu'],
-  ['Sondaggi', 'Supermedia YouTrend per AGI', 'https://www.youtrend.it'],
+  ['Sondaggi', 'Istituti, stampa e Wikipedia', 'https://en.wikipedia.org/wiki/Opinion_polling_for_the_2027_Italian_general_election'],
 ];
 
 function Punto({ titolo, testo }: { titolo: string; testo: string }) {

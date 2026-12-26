@@ -90,7 +90,7 @@ export default function SchedaPolitico() {
       <Back right={<Condividi testo={`${m.nome} (${m.gruppo}): presenze${senato ? ', voti e proposte' : ''} su Politeca.`} percorso={`/politico/${m.id}`} />} />
 
       <View style={[s.row, { gap: 14 }]}>
-        <Avatar initials={iniziali(m)} ring={coloreDi(m)} size={68} />
+        <Avatar initials={iniziali(m)} ring={coloreDi(m)} size={68} nome={m.nome} />
         <View style={{ flex: 1, gap: 2 }}>
           <T size={21} weight="display" titolo>{m.nome}</T>
           <T size={13} color={C.yellow}>{ruolo(m)}</T>
@@ -223,15 +223,15 @@ export default function SchedaPolitico() {
         att ? (
           <>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Numero n={att.firmate} label={att.firmate === 1 ? 'proposta di legge come primo firmatario' : 'proposte di legge come primo firmatario'} />
+              {att.firmate !== null ? <Numero n={att.firmate} label={att.firmate === 1 ? 'proposta di legge come primo firmatario' : 'proposte di legge come primo firmatario'} /> : null}
               {att.interventi !== null ? <Numero n={att.interventi} label={att.interventi === 1 ? 'intervento registrato' : 'interventi registrati'} /> : null}
             </View>
-            {att.commissioni.length > 0 ? (
+            {att.commissioni?.length ? (
               <>
                 <Section title="Commissioni" />
                 <Card padding={0} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
                   {att.commissioni.map((c, i) => (
-                    <View key={c.nome} style={[{ paddingVertical: 10, gap: 2 }, i < att.commissioni.length - 1 && s.divider]}>
+                    <View key={c.nome} style={[{ paddingVertical: 10, gap: 2 }, i < (att.commissioni?.length ?? 0) - 1 && s.divider]}>
                       <T size={13}>{maiuscola(c.nome)}</T>
                       {c.carica ? <T size={11} color={C.yellow}>{c.carica}</T> : null}
                     </View>

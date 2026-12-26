@@ -16,7 +16,7 @@ function RigaMinistro({ m, ultimo }: { m: Ministro; ultimo: boolean }) {
   const membro = membroPerNome(m.nome);
   return (
     <Pressable onPress={membro ? () => router.push(`/politico/${membro.id}`) : undefined} style={[s.row, { paddingVertical: 10 }, !ultimo && s.divider]}>
-      <Avatar initials={iniz(m.nome)} ring={m.portafoglio ? C.sky : C.violet} size={36} />
+      <Avatar initials={iniz(m.nome)} ring={m.portafoglio ? C.sky : C.violet} size={36} nome={m.nome} />
       <View style={{ flex: 1 }}>
         <T size={13}>{breve(m.dicastero).replace(/^./, (c) => c.toUpperCase())}</T>
         <T size={11} weight="semi" color={C.grey}>{m.nome}{membro ? ` · ${membro.camera === 'camera' ? 'siede alla Camera' : 'siede al Senato'}` : ''}</T>

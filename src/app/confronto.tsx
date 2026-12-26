@@ -12,7 +12,7 @@ function Scelta({ membro, onCambia, colore }: { membro?: Membro; onCambia: () =>
     <Pressable onPress={onCambia} style={{ flex: 1, alignItems: 'center', gap: 4, backgroundColor: C.card, borderRadius: 16, padding: 12, borderWidth: 1.5, borderColor: colore }}>
       {membro ? (
         <>
-          <Avatar initials={iniziali(membro)} ring={coloreDi(membro)} size={52} />
+          <Avatar initials={iniziali(membro)} ring={coloreDi(membro)} size={52} nome={membro.nome} />
           <T size={13} weight="xbold" style={{ textAlign: 'center' }} lines={2}>{membro.nome}</T>
           <T size={10} weight="semi" color={C.grey} style={{ textAlign: 'center' }} lines={2}>{membro.gruppo}</T>
           <T size={11} color={colore}>Cambia</T>
@@ -88,7 +88,7 @@ export default function Confronto() {
           <SearchBox value={cerca} onChange={setCerca} placeholder="Scrivi almeno 2 lettere del nome" autoFocus scuro />
           {risultati.map((m) => (
             <Pressable key={m.id} onPress={() => { const n: [string | undefined, string | undefined] = [...ids]; n[scegli] = m.id; setIds(n); setScegli(scegli === 0 && !ids[1] ? 1 : null); setCerca(''); }} style={[s.row, { paddingVertical: 6 }]}>
-              <Avatar initials={iniziali(m)} ring={coloreDi(m)} size={34} />
+              <Avatar initials={iniziali(m)} ring={coloreDi(m)} size={34} nome={m.nome} />
               <View style={{ flex: 1 }}>
                 <T size={13}>{m.nome}</T>
                 <T size={11} weight="semi" color={C.grey} lines={1}>{ruolo(m)} · {m.gruppo}</T>

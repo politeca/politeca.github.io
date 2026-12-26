@@ -4,7 +4,7 @@ import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, F, LARGHEZZA_MAX } from '@/theme';
-import type { IconName } from '@/components/ui';
+import { alCambioSezione, type IconName } from '@/components/ui';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Oggi', icon: 'file-text' },
@@ -20,6 +20,7 @@ export default function TabsLayout() {
   const margine = Math.max(14, (width - LARGHEZZA_MAX + 40) / 2); // su schermi larghi la barra resta al centro
   return (
     <Tabs
+      screenListeners={({ navigation }) => ({ tabPress: () => { if (!navigation.isFocused()) alCambioSezione.forEach((f) => f()); } })}
       screenOptions={{
         headerShown: false,
         tabBarLabelPosition: 'below-icon',

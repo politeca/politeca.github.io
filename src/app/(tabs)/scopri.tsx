@@ -14,7 +14,7 @@ const SEZIONI: { titolo: string; sub: string; icon: IconName; color: string; hre
   { titolo: 'Leggi in corso', sub: 'A che punto sono', icon: 'file-text', color: C.teal, href: '/leggi' },
   { titolo: 'Europa', sub: 'Eurodeputati italiani', icon: 'globe', color: C.sky, href: '/europa' },
   { titolo: 'Elezioni', sub: 'Scadenze e come si vota', icon: 'check-square', color: C.teal, href: '/elezioni' },
-  { titolo: 'Sondaggi', sub: 'La media, con le fonti', icon: 'bar-chart-2', color: C.violet, href: '/sondaggi' },
+  { titolo: 'Sondaggi', sub: 'I più recenti, con le fonti', icon: 'bar-chart-2', color: C.violet, href: '/sondaggi' },
   { titolo: 'Glossario', sub: 'Le parole della politica', icon: 'book-open', color: C.greyLight, href: '/glossario' },
   { titolo: 'Notizie', sub: 'Da 9 fonti diverse', icon: 'rss', color: C.yellow, href: '/notizie' },
   { titolo: 'Seguiti', sub: 'Politici e leggi che segui', icon: 'star', color: C.yellow, href: '/notifiche' },

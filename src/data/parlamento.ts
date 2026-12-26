@@ -7,7 +7,7 @@ export type Presenze = { presente: number; missione: number; assente: number; vo
 export type Ramo = 'camera' | 'senato';
 
 export type Proposta = { id: string; fase: string; scheda?: string; titolo: string; data: string | null; stato: string | null };
-export type Attivita = { firmate: number; ultime: Proposta[]; commissioni: { nome: string; carica: string | null }[]; interventi: number | null };
+export type Attivita = { firmate: number | null; ultime: Proposta[]; commissioni: { nome: string; carica: string | null }[] | null; interventi: number | null };
 
 export type Membro = {
   id: string;

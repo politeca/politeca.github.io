@@ -1,7 +1,9 @@
 // Rifinisce il sito dopo "expo export --platform web":
 // icona e nome per "Aggiungi alla schermata Home", colori, dati del Parlamento,
 // pagina 404 per i link diretti e (se configurato) il contatore di visite senza cookie.
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+
+import { scriviSondaggi } from './sondaggi.mjs';
 
 const DIST = 'dist';
 const config = await readFile('src/config.ts', 'utf8');
@@ -57,6 +59,11 @@ await copyFile('src/data/parlamento.json', `${DIST}/dati/parlamento.json`);
 const dati = JSON.parse(await readFile('src/data/parlamento.json', 'utf8'));
 await writeFile(`${DIST}/dati/versione.json`, JSON.stringify({ aggiornato: dati.aggiornato ?? null }));
 
+await scriviSondaggi(`${DIST}/dati/sondaggi.json`);
+// Foto aggiunte a mano in public/foto (nome-cognome.jpg): l'app legge questo elenco e usa le iniziali per chi non c'è.
+const foto = (await readdir('public/foto').catch(() => [])).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+await writeFile(`${DIST}/dati/foto.json`, JSON.stringify(foto));
+
 // Una paginetta per ogni indirizzo: così un link mandato su WhatsApp o Telegram mostra il titolo giusto
 // e si apre al primo colpo. Il contenuto è sempre la stessa app.
 const pulito = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/\s+/g, ' ').trim();
@@ -83,7 +90,7 @@ const FISSE = [
   ['governo', 'Il Governo', 'Presidente del Consiglio e ministri.'],
   ['europa', "L'Italia in Europa", 'Gli eurodeputati italiani e come funziona l\'Unione europea.'],
   ['elezioni', 'Elezioni e referendum', 'Scadenze e come si vota.'],
-  ['sondaggi', 'Sondaggi', 'La media dei sondaggi, con le fonti.'],
+  ['sondaggi', 'Sondaggi', 'Gli ultimi sondaggi, istituto per istituto.'],
   ['glossario', 'Glossario della politica', 'Le parole della politica, spiegate in due righe.'],
   ['quiz', 'Quanto ne sai del Parlamento?', 'Il quiz di Politeca: 8 domande, 2 minuti.'],
   ['notizie', 'Notizie di politica', 'I titoli da 9 fonti diverse, sempre aggiornati.'],

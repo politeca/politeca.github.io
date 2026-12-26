@@ -175,7 +175,7 @@ const maiuscola = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Titoli più leggibili: "d-l 190/2026 - …" e "Conversione in legge… del decreto-legge … n. 190, recante …" → "Decreto-legge 190/2026: …". */
 export function titoloChiaro(t) {
   t = t.replace(/\s+/g, ' ').trim();
-  let m = t.match(/^d\.?\s?-?\s?l\.?\s*(?:n\.?\s*)?(\d+)\/(\d{2,4})\s*[-–:]\s*(.+)$/i);
+  let m = t.match(/^d\.?\s?-?\s?l\.?\s*(?:n\.?\s*)?(\d+)\s?\/\s?(\d{2,4})\s*[-–:]\s*(.+)$/i);
   if (m) return `Decreto-legge ${m[1]}/${m[2].length === 2 ? '20' + m[2] : m[2]}: ${/^[A-ZÀ-Ù][a-zà-ù]/.test(m[3]) ? m[3].charAt(0).toLowerCase() + m[3].slice(1) : m[3]}`;
   m = t.match(/^Conversione in legge(?:, con modificazioni,)? del decreto-legge \d{1,2}°? \w+ (\d{4}), n\. (\d+),? (?:recante|concernente|in materia di)?\s*(.+)$/i);
   if (m) return `Decreto-legge ${m[2]}/${m[1]}: ${m[3]}`;
@@ -195,9 +195,9 @@ export const punteggioTesto = (r) =>
   (/\/ddl\//.test(r.ddl ?? '') ? 4 : 0) + (/^appr/.test(r.stato ?? '') ? 2 : 0) - (/assorbito/.test(r.stato ?? '') ? 3 : 0) + (r.fase ? 1 : 0);
 
 // Attività dei senatori: leggi di cui sono primi firmatari, commissioni, interventi.
-const Q_FIRME = `PREFIX osr: <http://dati.senato.it/osr/>
-SELECT ?s ?d ?id ?titolo ?breve ?data ?stato ?fase WHERE {
- ?i a osr:Iniziativa; osr:primoFirmatario ?pf; osr:senatore ?s . FILTER(STR(?pf) = "1")
+const qFirme = (senatore) => `PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?s ?d ?id ?titolo ?breve ?data ?stato ?fase WHERE {
+ ${senatore ? `?i osr:senatore <${senatore}>; osr:primoFirmatario ?pf . BIND(<${senatore}> AS ?s)` : '?i a osr:Iniziativa; osr:primoFirmatario ?pf; osr:senatore ?s .'} FILTER(STR(?pf) = "1")
  ?d osr:iniziativa ?i; osr:legislatura 19; osr:titolo ?titolo; osr:idDdl ?id; osr:fase ?fase .
  OPTIONAL { ?d osr:titoloBreve ?breve } OPTIONAL { ?d osr:dataPresentazione ?data } OPTIONAL { ?d osr:statoDdl ?stato }
 } LIMIT 9000`;
@@ -289,23 +289,46 @@ async function senato(vecchio) {
   }));
 
   console.log('Senato: attività dei senatori…');
-  const attivita = new Map([...visti.keys()].map((k) => [k, { firme: [], commissioni: [], interventi: null }]));
-  try {
-    const viste = new Set();
-    for (const x of (await sparqlSenato(Q_FIRME)).sort((a, b) => String(b.data ?? '').localeCompare(String(a.data ?? '')))) {
-      const a = attivita.get(x.s); if (!a || viste.has(x.s + x.id)) continue;
-      viste.add(x.s + x.id); a.firme.push(x);
+  // Tre richieste indipendenti: se una non riesce le altre valgono lo stesso, e per quella restano i dati di prima.
+  const prova = async (nome, q) => {
+    try { return await sparqlSenato(q, 2); } catch (e) { console.warn(`  ! ${nome} non scaricate (${e.stato ?? e.message})`); return null; }
+  };
+  const corto = (t) => (t.length > 150 ? t.slice(0, 147).replace(/\s\S*$/, '') + '…' : t);
+  const oggi = new Date().toISOString().slice(0, 10);
+  const riassumi = (righeFirme) => {
+    const viste = new Map();
+    for (const x of righeFirme.sort((a, b) => String(b.data ?? '').localeCompare(String(a.data ?? '')))) if (!viste.has(x.id)) viste.set(x.id, x);
+    const l = [...viste.values()];
+    return { firmate: l.length, firmeAl: oggi, ultime: l.slice(0, 6).map((x) => ({ id: x.id, fase: x.fase, scheda: x.d.split('/').pop(), titolo: corto(titoloChiaro(x.breve || x.titolo)), data: x.data ?? null, stato: x.stato ?? null })) };
+  };
+  const attivita = new Map([...visti.keys()].map((k) => [k, { firmate: null, ultime: [], commissioni: null, interventi: null, ...(vecchioDi(k)?.attivita ?? {}) }]));
+
+  const firme = await prova('proposte di legge', qFirme());
+  if (firme) {
+    const per = new Map([...visti.keys()].map((k) => [k, []]));
+    for (const x of firme) per.get(x.s)?.push(x);
+    for (const [k, l] of per) Object.assign(attivita.get(k), riassumi(l));
+  } else {
+    // Richiesta unica troppo pesante: un senatore per volta, prima chi manca e poi i meno aggiornati. In un giorno si fa il giro di tutti.
+    const ordine = [...attivita].sort((x, y) => String(x[1].firmeAl ?? '').localeCompare(String(y[1].firmeAl ?? '')));
+    const quanti = Math.max(35, Math.min(110, ordine.filter(([, x]) => x.firmate === null).length));
+    let ok = 0; let errori = 0;
+    for (const [k, x] of ordine.slice(0, quanti)) {
+      try { Object.assign(x, riassumi(await sparqlSenato(qFirme(k), 1))); ok++; } catch (e) { if (e.stato === 403 || e.stato === 429 || ++errori >= 5) break; }
     }
-    for (const x of await sparqlSenato(Q_COMMISSIONI)) {
+    console.log(`  proposte di legge: ${ok} senatori aggiornati uno per volta`);
+  }
+  const comm = await prova('commissioni', Q_COMMISSIONI);
+  if (comm) {
+    for (const x of attivita.values()) x.commissioni = [];
+    for (const x of comm) {
       const a = attivita.get(x.s); if (!a) continue;
       const nome = x.breve && !x.titolo.toLowerCase().includes(x.breve.toLowerCase()) ? `${x.titolo} (${x.breve})` : x.titolo;
       if (!a.commissioni.some((c) => c.nome === nome)) a.commissioni.push({ nome, carica: x.carica && x.carica !== 'Membro' ? x.carica : null });
     }
-    for (const x of await sparqlSenato(Q_INTERVENTI)) { const a = attivita.get(x.s); if (a) a.interventi = Number(x.n); }
-  } catch (e) {
-    console.warn('  ! attività non scaricate, tengo quelle di prima:', e.message);
-    attivita.clear();
   }
+  const interventi = await prova('interventi', Q_INTERVENTI);
+  for (const x of interventi ?? []) { const a = attivita.get(x.s); if (a) a.interventi = Number(x.n); }
 
   // Come ha votato ogni senatore: una lettera per votazione.
   // F = sì, C = no, A = astenuto, P = presiedeva la seduta, N = presente ma non ha votato,
@@ -356,7 +379,6 @@ SELECT ?p ?s WHERE { <${v.v}> ?p ?s . FILTER(?p IN (${Object.keys(LETTERE).map((
   console.log(`\n  ${fatte} votazioni nuove lette, ${voti.length - coda.length} già in archivio${saltate ? `, ${saltate} rimandate al prossimo aggiornamento${motivo ? ` (${motivo})` : ''}` : ''}`);
   // Con troppi buchi una percentuale di presenze non sarebbe onesta.
   const copertura = voti.length ? 1 - saltate / voti.length : 0;
-  const corto = (t) => (t.length > 150 ? t.slice(0, 147).replace(/\s\S*$/, '') + '…' : t);
 
   const membri = [...visti.values()].map((r) => {
     const num = r.s.split('/').pop();
@@ -381,12 +403,7 @@ SELECT ?p ?s WHERE { <${v.v}> ?p ?s . FILTER(?p IN (${Object.keys(LETTERE).map((
       dal: r.dal ?? null,
       presenze: pres,
       voti: codice,
-      attivita: !att ? membroVecchio.get('s-' + num)?.attivita ?? null : {
-        firmate: att.firme.length,
-        ultime: att.firme.slice(0, 6).map((x) => ({ id: x.id, fase: x.fase, scheda: x.d.split('/').pop(), titolo: corto(titoloChiaro(x.breve || x.titolo)), data: x.data ?? null, stato: x.stato ?? null })),
-        commissioni: att.commissioni,
-        interventi: att.interventi,
-      },
+      attivita: att.firmate === null && att.commissioni === null ? null : att,
     };
   });
   console.log(`  ${membri.length} senatori, ${membri.filter((m) => m.presenze).length} con le presenze, ${voti.length} votazioni finali`);
@@ -494,7 +511,7 @@ async function recenti() {
   try {
     const d = JSON.parse(await readFile(OUT, 'utf8'));
     const s = d.senato;
-    const completi = s?.voti?.[0]?.tipo && s.membri.every((m) => !m.voti.includes('?')) && s.membri.some((m) => m.attivita) && !s.voti.some((v) => v.tipo === 'fiducia' && !v.ddl && numeroDdl(v.titolo));
+    const completi = s?.voti?.[0]?.tipo && s.membri.every((m) => !m.voti.includes('?')) && s.membri.every((m) => m.attivita?.commissioni && m.attivita.firmate !== null) && !s.voti.some((v) => v.tipo === 'fiducia' && !v.ddl && numeroDdl(v.titolo));
     return Boolean(completi) && Date.now() - new Date(d.aggiornato).getTime() < 5 * 3600000;
   } catch { return false; }
 }

@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # sempre l'ultima versione, compresi i dati salvati dal giro prima
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,7 +45,7 @@ jobs:
           git add src/data/parlamento.json
           git diff --cached --quiet && exit 0
           git commit -m "Dati aggiornati $(date -u +'%Y-%m-%d %H:%M')"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main
           git push origin HEAD:main
 
       - name: Costruisci il sito

@@ -1,11 +1,12 @@
 import Feather from '@expo/vector-icons/Feather';
-import { router, type Href } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { router, useNavigation, type Href } from 'expo-router';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { condividi } from '@/condividi';
+import { useFoto } from '@/data/foto';
 import type { Presenze as DatiPresenze, VotoEspresso } from '@/data/parlamento';
 import { C, F, LARGHEZZA_MAX } from '@/theme';
 
@@ -22,11 +23,27 @@ export function T({ children, size = 14, weight = 'bold', color = C.white, style
   );
 }
 
+/** Chi vuole sapere che si sta cambiando sezione dalla barra in basso. */
+export const alCambioSezione = new Set<() => void>();
+
 /** Contenitore di ogni schermata: sfondo blu notte e scorrimento. */
 export function Screen({ children, gap = 16, refreshing, onRefresh }: { children: ReactNode; gap?: number; refreshing?: boolean; onRefresh?: () => void }) {
+  // Toccando un'icona della barra in basso si riparte sempre dall'inizio della pagina:
+  // con uno scorrimento morbido se ci sei già sopra, subito se arrivi da un'altra sezione.
+  const scorri = useRef<ComponentRef<typeof ScrollView>>(null);
+  const nav = useNavigation();
+  useEffect(() => {
+    const eventi = nav as unknown as { addListener: (e: string, f: () => void) => () => void; isFocused: () => boolean };
+    const via = eventi.addListener('tabPress', () => { if (eventi.isFocused()) scorri.current?.scrollTo({ y: 0, animated: true }); });
+    // Si sta passando a un'altra sezione: riportiamo in cima questa prima che si nasconda.
+    const esci = () => scorri.current?.scrollTo({ y: 0, animated: false });
+    alCambioSezione.add(esci);
+    return () => { via(); alCambioSezione.delete(esci); };
+  }, [nav]);
   return (
     <SafeAreaView edges={['top']} style={s.screen}>
       <ScrollView
+        ref={scorri}
         contentContainerStyle={[s.scroll, { gap }]}
         showsVerticalScrollIndicator={false}
         refreshControl={onRefresh ? <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} tintColor={C.yellow} colors={[C.yellow]} /> : undefined}
@@ -116,7 +133,10 @@ export function Card({ children, style, onPress, padding = 16 }: { children: Rea
   return <View style={[s.card, { padding }, style]}>{children}</View>;
 }
 
-export function Avatar({ initials, ring = C.yellow, size = 40 }: { initials: string; ring?: string; size?: number }) {
+/** Foto se c'è (cartella public/foto), altrimenti le iniziali. */
+export function Avatar({ initials, ring = C.yellow, size = 40, nome }: { initials: string; ring?: string; size?: number; nome?: string }) {
+  const foto = useFoto(nome);
+  if (foto) return <Image source={{ uri: foto }} accessibilityLabel={nome} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: ring, backgroundColor: C.line }} />;
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: ring, backgroundColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
       <T size={size > 50 ? 20 : 13} weight="xbold">{initials}</T>
@@ -129,7 +149,7 @@ export function PersonRow({ initials, ring, name, meta, right, href }: {
 }) {
   return (
     <Card padding={12} onPress={() => router.push(href)} style={s.row}>
-      <Avatar initials={initials} ring={ring} />
+      <Avatar initials={initials} ring={ring} nome={name} />
       <View style={{ flex: 1 }}>
         <T size={14}>{name}</T>
         <T size={11} weight="semi" color={C.grey} lines={2}>{meta}</T>
