@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { Tappe } from '@/components/charts';
 import { Button, Card, Pill, Screen, Section, T, Title, type IconName } from '@/components/ui';
 import { QUIZ } from '@/data/contenuti';
-import { LEGGI } from '@/data/parlamento';
+import { LEGGI, percorsoLegge } from '@/data/parlamento';
 import { C } from '@/theme';
 
 const SEZIONI: { titolo: string; sub: string; icon: IconName; color: string; href: Href }[] = [
@@ -44,7 +44,7 @@ export default function Scopri() {
               <Card key={l.id} padding={14} style={{ width: 240, gap: 10, justifyContent: 'space-between' }} onPress={() => router.push(`/legge/${l.id}`)}>
                 <Pill label={l.fase} bg={C.coral} style={{ alignSelf: 'flex-start' }} />
                 <T size={14} weight="xbold" lines={3}>{l.titolo}</T>
-                <Tappe current={l.tappa} compatta />
+                <Tappe current={l.tappa} prima={percorsoLegge(l).prima} compatta />
               </Card>
             ))}
           </ScrollView>

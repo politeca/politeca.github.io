@@ -500,6 +500,7 @@ async function leggi() {
     governo: /^Gov\.|Ministro/.test(r.iniz ?? ''),
     ramo: r.ramo === 'C' ? 'Camera' : 'Senato',
     tappa: tappaDi(r.stato, r.pt === 'trasmesso'),
+    trasmesso: r.pt === 'trasmesso', // è già passata dall'altro ramo
   })).sort((a, b) => b.data.localeCompare(a.data));
   console.log(`  ${lista.length} disegni di legge`);
   return lista;

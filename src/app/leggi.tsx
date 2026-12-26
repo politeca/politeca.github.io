@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Tappe } from '@/components/charts';
 import { Back, Button, Card, Chip, NessunDato, Note, Screen, SearchBox, T, Title, s } from '@/components/ui';
-import { LEGGI, dataIt, normalizza } from '@/data/parlamento';
+import { LEGGI, dataIt, normalizza, percorsoLegge } from '@/data/parlamento';
 import { useSeguiti } from '@/data/seguiti';
 import { C } from '@/theme';
 
@@ -37,11 +37,11 @@ export default function Leggi() {
           {lista.slice(0, quante).map((l) => (
             <Card key={l.id} style={{ gap: 10 }} onPress={() => router.push(`/legge/${l.id}`)}>
               <View style={s.rowBetween}>
-                <T size={10} weight="xbold" color={C.grey} style={{ letterSpacing: 0.8 }}>{l.fase} · {l.ramo.toUpperCase()}</T>
+                <T size={10} weight="xbold" color={C.grey} style={{ letterSpacing: 0.8 }}>{l.fase} · {percorsoLegge(l).breve.toUpperCase()}</T>
                 <T size={10} weight="xbold" color={seg.segueLegge(l.id) ? C.yellow : C.grey}>{seg.segueLegge(l.id) ? '★ SEGUITA' : dataIt(l.data, { day: 'numeric', month: 'short' })}</T>
               </View>
               <T size={14} weight="xbold" lines={3}>{l.titolo}</T>
-              <Tappe current={l.tappa} />
+              <Tappe current={l.tappa} prima={percorsoLegge(l).prima} />
             </Card>
           ))}
           {lista.length > quante ? <Button label={`Mostra altre (${lista.length - quante})`} variant="outline" onPress={() => setQuante(quante + PASSO)} /> : null}

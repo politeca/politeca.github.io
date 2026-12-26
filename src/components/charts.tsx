@@ -6,7 +6,7 @@ import { dettaglioVoto } from '@/data/parlamento';
 import { C } from '@/theme';
 import { T } from './ui';
 
-const TAPPE = ['Proposta', 'Commissione', 'Aula', 'Altra Camera', 'Legge'];
+const BASE = ['Proposta', 'Commissione', 'Aula', 'Altra Camera', 'Legge'];
 
 const W = 314;
 const H = 162;
@@ -44,24 +44,26 @@ export function Emiciclo({ quote, colori, accesi }: { quote: number[]; colori: s
 }
 
 /** Le tappe di una legge, con quella attuale evidenziata. "compatta" scrive solo il nome della tappa attuale. */
-export function Tappe({ current, compatta }: { current: number; compatta?: boolean }) {
-  const passi = TAPPE.length - 1;
+export function Tappe({ current, compatta, prima }: { current: number; compatta?: boolean; prima?: 'Camera' | 'Senato' | null }) {
+  // Se si sa da dove è partita la legge, "Altra Camera" diventa il nome vero.
+  const nomi = prima ? BASE.map((n) => (n === 'Altra Camera' ? (prima === 'Camera' ? 'Al Senato' : 'Alla Camera') : n)) : BASE;
+  const passi = nomi.length - 1;
   return (
-    <View style={{ gap: 6 }} accessibilityLabel={`Tappa ${current + 1} di ${TAPPE.length}: ${TAPPE[current]}`}>
+    <View style={{ gap: 6 }} accessibilityLabel={`Tappa ${current + 1} di ${nomi.length}: ${nomi[current]}`}>
       <View style={{ height: 16, justifyContent: 'center' }}>
         <View style={{ position: 'absolute', left: '10%', right: '10%', height: 2, backgroundColor: C.line }} />
         <View style={{ position: 'absolute', left: '10%', width: `${(current / passi) * 80}%`, height: 2, backgroundColor: C.yellow }} />
         <View style={{ flexDirection: 'row' }}>
-          {TAPPE.map((nome, i) => (
+          {nomi.map((nome, i) => (
             <View key={nome} style={{ flex: 1, alignItems: 'center' }}>
               <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: i < current ? C.yellow : C.bg, borderWidth: i === current ? 4 : i < current ? 0 : 2, borderColor: i === current ? C.yellow : C.line }} />
             </View>
           ))}
         </View>
       </View>
-      {compatta ? <T size={11} color={C.greyLight} style={{ textAlign: 'center' }}>{TAPPE[current]}</T> : (
+      {compatta ? <T size={11} color={C.greyLight} style={{ textAlign: 'center' }}>{nomi[current]}</T> : (
         <View style={{ flexDirection: 'row' }}>
-          {TAPPE.map((nome, i) => <T key={nome} size={9} weight={i === current ? 'xbold' : 'semi'} color={i <= current ? C.white : C.grey} lines={1} style={{ flex: 1, textAlign: 'center', letterSpacing: -0.2 }}>{nome}</T>)}
+          {nomi.map((nome, i) => <T key={nome} size={9} weight={i === current ? 'xbold' : 'semi'} color={i <= current ? C.white : C.grey} lines={1} style={{ flex: 1, textAlign: 'center', letterSpacing: -0.2 }}>{nome}</T>)}
         </View>
       )}
     </View>

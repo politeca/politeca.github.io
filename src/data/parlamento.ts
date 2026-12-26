@@ -49,7 +49,7 @@ export type Eurodeputato = { id: string; nome: string; cognome: string; gruppo: 
 export type Legge = {
   id: string; fase: string; scheda?: string; titolo: string; titoloCompleto: string; stato: string; data: string;
   presentato: string | null; natura: string | null; iniziativa: string | null; governo: boolean;
-  ramo: 'Camera' | 'Senato'; tappa: number;
+  ramo: 'Camera' | 'Senato'; tappa: number; trasmesso?: boolean;
 };
 
 type Dati = {
@@ -110,6 +110,34 @@ export const STATO_LEGGE: Record<string, string> = {
   'appr. def. non pubbl': 'Approvato definitivamente, in attesa di pubblicazione',
 };
 export const TAPPA_BREVE = ['Presentata', 'In commissione', 'In Aula', "All'altra Camera", 'È legge'];
+
+type Ramo2 = 'Camera' | 'Senato';
+const altroRamo = (r: Ramo2): Ramo2 => (r === 'Camera' ? 'Senato' : 'Camera');
+const DAL = { Camera: 'dalla Camera', Senato: 'dal Senato' };
+const AL = { Camera: 'alla Camera', Senato: 'al Senato' };
+const IL = { Camera: 'La Camera', Senato: 'Il Senato' };
+
+/** Da quale ramo è partita una legge e dove si trova ora. "prima" è null quando i passaggi sono stati più di due e non si può dire con certezza. */
+export function percorsoLegge(l: Legge): { prima: Ramo2 | null; breve: string; testo: string } {
+  const qui = l.ramo as Ramo2;
+  const altro = altroRamo(qui);
+  const giri = /-B/.test(l.fase); // "-B": il testo è tornato indietro almeno una volta
+  const costituzionale = /costituzionale/i.test(l.natura ?? '');
+  const approvataQui = /^appr/.test(l.stato);
+  const modificata = /con modificaz/.test(l.stato);
+  // Il testo arriva dall'altro ramo se è già all'ultima tappa, se è lì in esame o se è stato modificato rispetto a quello ricevuto.
+  const arrivata = l.trasmesso ?? (l.tappa === 4 || (l.tappa === 3 && (!approvataQui || modificata)));
+  const prima = giri ? null : arrivata ? altro : qui;
+  const breve = prima ? `Partita ${DAL[prima]}` : `Tornata ${AL[qui]}`;
+  const due = costituzionale ? ' Cambia la Costituzione, quindi Camera e Senato devono votarla due volte ciascuno.' : '';
+
+  if (l.tappa === 4) return { prima, breve, testo: prima ? `È partita ${DAL[prima]}. ${IL[qui]} ha dato l'ultimo sì.` : `È passata più volte tra Camera e Senato. ${IL[qui]} ha dato l'ultimo sì.` };
+  if (giri) return { prima, breve, testo: approvataQui ? `È già passata più volte tra Camera e Senato. L'ultimo sì è arrivato ${DAL[qui]}.${due}` : `Era già passata ${DAL[qui]} ed è tornata qui dopo il voto ${qui === 'Camera' ? 'del Senato' : 'della Camera'}.${due}` };
+  if (modificata) return { prima, breve, testo: `È partita ${DAL[altro]}. ${IL[qui]} l'ha approvata cambiando il testo: ora torna ${AL[altro]}, che deve votare le modifiche.${due}` };
+  if (approvataQui) return { prima, breve, testo: arrivata ? `È partita ${DAL[altro]} e l'ha approvata anche ${IL[qui].toLowerCase().replace(/camera|senato/, (x) => x[0].toUpperCase() + x.slice(1))}.${due}` : `È partita ${DAL[qui]}, che l'ha approvata. Ora tocca ${AL[altro]}.${due}` };
+  if (arrivata) return { prima, breve, testo: `È partita ${DAL[altro]}, che l'ha già approvata. Ora la esamina ${qui === 'Camera' ? 'la Camera' : 'il Senato'}, ${l.stato === "all'esame assemblea" ? 'in Aula' : 'in commissione'}.${due}` };
+  return { prima, breve, testo: `Parte ${DAL[qui]}. Se viene approvata, passa ${AL[altro]}.${due}` };
+}
 
 export const SEGGI = { camera: 400, senato: 200 };
 export const trovaLegge = (id?: string) => LEGGI.find((l) => l.id === id);
