@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Politeca",
+    "slug": "politeca",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Politeca",
+      "shortName": "Politeca",
+      "themeColor": "#05070D",
+      "backgroundColor": "#05070D",
+      "lang": "it"
+    },
+    "scheme": "politeca",
+    "backgroundColor": "#0F172A",
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
