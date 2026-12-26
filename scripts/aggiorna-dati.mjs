@@ -26,12 +26,21 @@ async function get(url, tipo = 'text') {
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 let ultimaRichiesta = 0;
 /** Interroga l'archivio del Senato, una richiesta per volta e con calma: se si corre, il server ci blocca. */
-async function sparqlSenato(q) {
-  await pausa(Math.max(0, ultimaRichiesta + 500 - Date.now()));
-  ultimaRichiesta = Date.now();
+async function sparqlSenato(q, tentativi = 4) {
   const url = 'https://dati.senato.it/sparql?query=' + encodeURIComponent(q) + '&format=' + encodeURIComponent('application/sparql-results+json');
-  const j = await get(url, 'json');
-  return j.results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
+  for (let giro = 1; ; giro++) {
+    await pausa(Math.max(0, ultimaRichiesta + 500 - Date.now()));
+    ultimaRichiesta = Date.now();
+    try {
+      const j = await get(url, 'json');
+      return j.results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
+    } catch (e) {
+      // 403/429: ci sta chiedendo di smettere, non insistiamo. Con gli altri errori (server lento) si riprova dopo un po'.
+      if (e.stato === 403 || e.stato === 429 || giro >= tentativi) throw e;
+      console.warn(`  (il server del Senato è lento: ${e.message.slice(0, 40)}… riprovo)`);
+      await pausa(5000 * giro);
+    }
+  }
 }
 const chiave = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 const ACCENTI = { a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' };
@@ -108,12 +117,10 @@ async function camera() {
 }
 
 // ---------- SENATO ----------
+// Tante richieste piccole invece di una grande: quella unica a volte supera il tempo massimo del server (errore 502).
 const Q_SENATORI = `PREFIX osr: <http://dati.senato.it/osr/>
-PREFIX ocd: <http://dati.camera.it/ocd/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
-PREFIX bio: <http://purl.org/vocab/bio/0.1/>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT DISTINCT ?s ?nome ?cognome ?genere ?tipo ?dal ?collegio ?regione ?nascita ?luogo ?gruppo ?sigla WHERE {
+SELECT DISTINCT ?s ?nome ?cognome ?genere ?tipo ?dal ?collegio ?regione WHERE {
  ?s a osr:Senatore; foaf:firstName ?nome; foaf:lastName ?cognome; osr:mandato ?m.
  ?m osr:legislatura 19; osr:tipoMandato ?tipo.
  FILTER NOT EXISTS { ?m osr:fine ?f }
@@ -121,21 +128,39 @@ SELECT DISTINCT ?s ?nome ?cognome ?genere ?tipo ?dal ?collegio ?regione ?nascita
  OPTIONAL { ?s foaf:gender ?genere }
  OPTIONAL { ?m osr:collegioElezione ?collegio }
  OPTIONAL { ?m osr:regioneElezione ?regione }
- OPTIONAL { ?s bio:birth ?b . ?b bio:date ?nascita . OPTIONAL { ?b bio:place ?pl . ?pl rdfs:label ?luogo } }
- OPTIONAL { ?s ocd:aderisce ?a . ?a osr:legislatura 19; osr:gruppo ?g . FILTER NOT EXISTS { ?a osr:fine ?af }
-   ?g osr:denominazione ?d . ?d osr:titolo ?gruppo . OPTIONAL { ?d osr:titoloBreve ?sigla } FILTER NOT EXISTS { ?d osr:fine ?df } }
+}`;
+const Q_GRUPPI = `PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX ocd: <http://dati.camera.it/ocd/>
+SELECT DISTINCT ?s ?gruppo WHERE {
+ ?s ocd:aderisce ?a . ?a osr:legislatura 19; osr:gruppo ?g . FILTER NOT EXISTS { ?a osr:fine ?af }
+ ?g osr:denominazione ?d . ?d osr:titolo ?gruppo . FILTER NOT EXISTS { ?d osr:fine ?df }
+}`;
+const Q_NASCITE = `PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX bio: <http://purl.org/vocab/bio/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?s ?nascita ?luogo WHERE {
+ ?s osr:mandato ?m . ?m osr:legislatura 19 .
+ ?s bio:birth ?b . ?b bio:date ?nascita . OPTIONAL { ?b bio:place ?pl . ?pl rdfs:label ?luogo }
 }`;
 
 // Voti finali sulle leggi e voti di fiducia. Quando il Governo pone la fiducia su un testo,
 // il voto di fiducia vale come approvazione: senza, mancherebbero molti decreti importanti.
 const Q_VOTI = `PREFIX osr: <http://dati.senato.it/osr/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT ?v ?lab ?esito ?fav ?con ?ast ?data ?ddl ?idDdl ?titolo ?breve ?fase ?stato WHERE {
+SELECT DISTINCT ?v ?lab ?esito ?fav ?con ?ast ?data WHERE {
  ?v a osr:Votazione; osr:legislatura 19; rdfs:label ?lab; osr:esito ?esito; osr:favorevoli ?fav; osr:contrari ?con; osr:seduta ?sed .
  FILTER(STR(?lab) IN ("Votazione finale", "Votazione finale.") || REGEX(STR(?lab), "fiducia", "i"))
  OPTIONAL { ?v osr:astenuti ?ast } ?sed osr:dataSeduta ?data .
- OPTIONAL { ?v osr:oggetto ?o . ?o osr:relativoA ?ddl . ?ddl osr:titolo ?titolo . OPTIONAL { ?ddl osr:titoloBreve ?breve } OPTIONAL { ?ddl osr:fase ?fase } OPTIONAL { ?ddl osr:idDdl ?idDdl } OPTIONAL { ?ddl osr:statoDdl ?stato } }
-} ORDER BY DESC(?data) DESC(?v) LIMIT ${MAX_VOTI * 6}`;
+} LIMIT 9000`;
+// A quali testi si riferisce ogni voto finale.
+const Q_TESTI = `PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?v ?ddl ?idDdl ?titolo ?breve ?fase ?stato WHERE {
+ ?v a osr:Votazione; osr:legislatura 19; rdfs:label ?lab; osr:oggetto ?o .
+ FILTER(STR(?lab) IN ("Votazione finale", "Votazione finale."))
+ ?o osr:relativoA ?ddl . ?ddl osr:titolo ?titolo .
+ OPTIONAL { ?ddl osr:titoloBreve ?breve } OPTIONAL { ?ddl osr:fase ?fase } OPTIONAL { ?ddl osr:idDdl ?idDdl } OPTIONAL { ?ddl osr:statoDdl ?stato }
+} LIMIT 9000`;
 
 // I voti di fiducia non hanno il collegamento alla legge: il numero del ddl è scritto nel titolo del voto.
 const qDdlPerNumero = (numeri) => `PREFIX osr: <http://dati.senato.it/osr/>
@@ -205,11 +230,25 @@ async function senato(vecchio) {
   const righe = await sparqlSenato(Q_SENATORI);
   const visti = new Map();
   for (const r of righe) if (!visti.has(r.s)) visti.set(r.s, r);
+  if (visti.size < 150) throw new Error(`solo ${visti.size} senatori: elenco incompleto`);
+  const membroVecchio = new Map((vecchio?.membri ?? []).map((m) => [m.id, m]));
+  const vecchioDi = (s) => membroVecchio.get('s-' + s.split('/').pop());
+  const gruppiVisti = new Set();
+  for (const g of await sparqlSenato(Q_GRUPPI)) if (visti.has(g.s) && !gruppiVisti.has(g.s)) { gruppiVisti.add(g.s); visti.get(g.s).gruppo = g.gruppo; }
+  if (gruppiVisti.size < visti.size * 0.8) throw new Error('gruppi dei senatori incompleti');
+  let nascite = [];
+  try { nascite = await sparqlSenato(Q_NASCITE); } catch (e) { console.warn('  ! date di nascita non scaricate, tengo quelle di prima:', e.message); }
+  for (const n of nascite) if (visti.has(n.s)) Object.assign(visti.get(n.s), { nascita: n.nascita, luogo: n.luogo ?? visti.get(n.s).luogo });
+  for (const [s, v] of visti) { const m = vecchioDi(s); v.nascita ??= m?.nascita ?? undefined; v.luogo ??= m?.luogoNascita ?? undefined; }
 
   console.log('Senato: voti finali e di fiducia della legislatura…');
   const grezzi = await sparqlSenato(Q_VOTI);
   const perVoto = new Map();
-  for (const v of grezzi) if (!perVoto.has(v.v) || punteggioTesto(v) > punteggioTesto(perVoto.get(v.v))) perVoto.set(v.v, v);
+  for (const v of grezzi) if (!perVoto.has(v.v)) perVoto.set(v.v, v);
+  if (!perVoto.size) throw new Error('nessuna votazione ricevuta');
+  const testi = new Map();
+  for (const x of await sparqlSenato(Q_TESTI)) if (!testi.has(x.v) || punteggioTesto(x) > punteggioTesto(testi.get(x.v))) testi.set(x.v, x);
+  for (const [k, x] of testi) if (perVoto.has(k)) Object.assign(perVoto.get(k), x);
   // Dal più recente: per data, poi per numero di seduta e di votazione (19-488-14 viene dopo 19-488-8).
   const numeroVoto = (v) => { const [, s, n] = v.v.split('/').pop().split('-').map(Number); return s * 10000 + n; };
   const elenco = [...perVoto.values()].sort((a, b) => b.data.localeCompare(a.data) || numeroVoto(b) - numeroVoto(a)).slice(0, MAX_VOTI);
@@ -252,7 +291,6 @@ async function senato(vecchio) {
   const codici = new Map([...visti.keys()].map((k) => [k, Array(voti.length).fill('?')]));
   const daRileggere = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10); // gli ultimi giorni possono avere correzioni
   const posVecchia = new Map((vecchio?.voti ?? []).map((v, i) => [v.id, v.tipo && v.data < daRileggere ? i : -1]));
-  const membroVecchio = new Map((vecchio?.membri ?? []).map((m) => [m.id, m]));
   const coda = [];
   voti.forEach((v, i) => {
     const j = posVecchia.get(v.id) ?? -1;
@@ -270,7 +308,7 @@ async function senato(vecchio) {
     for (let giro = 1; giro <= 3; giro++) {
       try {
         const r = await sparqlSenato(`PREFIX osr: <http://dati.senato.it/osr/>
-SELECT ?p ?s WHERE { <${v.v}> ?p ?s . FILTER(?p IN (${Object.keys(LETTERE).map((k) => 'osr:' + k).join(', ')})) }`);
+SELECT ?p ?s WHERE { <${v.v}> ?p ?s . FILTER(?p IN (${Object.keys(LETTERE).map((k) => 'osr:' + k).join(', ')})) }`, 1);
         if (!r.length) throw new Error('nessun nome');
         for (const arr of codici.values()) if (arr[i] !== 'X') arr[i] = '-';
         for (const y of r) {
