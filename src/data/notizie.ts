@@ -23,7 +23,7 @@ export type Notizia = {
 export const FONTI: { nome: string; url: string; categoria?: Categoria }[] = [
   { nome: 'ANSA', url: 'https://www.ansa.it/sito/notizie/politica/politica_rss.xml' },
   { nome: 'AGI', url: 'https://www.agi.it/politica/rss' },
-  { nome: 'Corriere della Sera', url: 'https://xml2.corriereobjects.it/rss/politica.xml' },
+  { nome: 'Adnkronos', url: 'https://www.adnkronos.com/RSS_Politica.xml' },
   { nome: 'Il Sole 24 Ore', url: 'https://www.ilsole24ore.com/rss/italia--politica.xml' },
   { nome: 'Il Post', url: 'https://www.ilpost.it/politica/feed/' },
   { nome: 'Sky TG24', url: 'https://tg24.sky.it/rss/tg24_flipboard.politica.xml' },
@@ -48,6 +48,10 @@ const tag = (blocco: string, nome: string) => {
   return m ? decodifica(m[1]) : '';
 };
 
+// Sky TG24 scrive le date in italiano ("ven, 25 dic 2026 19:41:37 GMT"): le traduciamo.
+const MESI: Record<string, string> = { gen: 'Jan', feb: 'Feb', mar: 'Mar', apr: 'Apr', mag: 'May', giu: 'Jun', lug: 'Jul', ago: 'Aug', set: 'Sep', ott: 'Oct', nov: 'Nov', dic: 'Dec' };
+const leggiData = (s: string) => new Date(s.replace(/^\D*,\s*/, '').replace(/^(\d{1,2}) ([a-z]{3})[a-z]*/i, (m, g, x) => (MESI[x.toLowerCase()] ? `${g} ${MESI[x.toLowerCase()]}` : m)));
+
 const PAROLE: [Categoria, RegExp][] = [
   ['Europa', /\b(ue|unione europea|bruxelles|strasburgo|commissione europea|europarlament|von der leyen|eurozona)\b/i],
   ['Parlamento', /\b(camera|senato|aula|ddl|disegno di legge|emendament|commissione|parlament|deputat|senator|fiducia)\w*/i],
@@ -61,7 +65,7 @@ export function leggiRss(xml: string, fonte: (typeof FONTI)[number]): Notizia[] 
     .map((b) => {
       const titolo = tag(b, 'title');
       const link = tag(b, 'link') || tag(b, 'guid');
-      const data = new Date(tag(b, 'pubDate') || tag(b, 'dc:date'));
+      const data = leggiData(tag(b, 'pubDate') || tag(b, 'dc:date'));
       return {
         id: link || titolo,
         titolo,

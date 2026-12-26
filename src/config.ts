@@ -8,4 +8,4 @@ export const URL_NOTIZIE = `${SITO}/dati/notizie.json`;
 
 // Contatore di visite senza cookie (GoatCounter). Scrivi qui il codice scelto alla registrazione,
 // per esempio 'politeca' se la tua pagina è politeca.goatcounter.com. Vuoto = nessun conteggio.
-export const GOATCOUNTER = '';
+export const GOATCOUNTER = 'politeca';

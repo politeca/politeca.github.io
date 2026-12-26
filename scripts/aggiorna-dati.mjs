@@ -15,11 +15,12 @@ const UA = {
   Accept: 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8',
   'Accept-Language': 'it-IT,it;q=0.9',
 };
+const MINUTI_VOTI = 20; // oltre questo tempo si salva quello che c'è: il resto arriva al giro dopo
 const MAX_VOTI = 1500; // votazioni finali del Senato da salvare (tutta la legislatura)
 
 // ---------- strumenti ----------
 async function get(url, tipo = 'text') {
-  const r = await fetch(url, { headers: UA });
+  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(90000) }); // se il server non risponde non restiamo appesi
   if (!r.ok) throw Object.assign(new Error(`${r.status} su ${url.slice(0, 120)}`), { stato: r.status });
   return tipo === 'json' ? r.json() : r.text();
 }
@@ -304,6 +305,7 @@ async function senato(vecchio) {
     if (!completo) coda.push([elenco[i], i]);
   });
   let fatte = 0; let saltate = 0; let motivo = '';
+  const scadenza = Date.now() + MINUTI_VOTI * 60000;
   for (const [v, i] of coda) {
     for (let giro = 1; giro <= 3; giro++) {
       try {
@@ -323,7 +325,8 @@ SELECT ?p ?s WHERE { <${v.v}> ?p ?s . FILTER(?p IN (${Object.keys(LETTERE).map((
       }
     }
     process.stdout.write(`  voti dei senatori: ${fatte + saltate}/${coda.length} da scaricare\r`);
-    if (motivo) { saltate = coda.length - fatte; break; } // non insistiamo: il resto arriva al prossimo giro
+    if (!motivo && Date.now() > scadenza) motivo = 'tempo massimo raggiunto';
+    if (motivo && fatte < coda.length) { saltate = coda.length - fatte; break; } // non insistiamo: il resto arriva al prossimo giro
   }
   console.log(`\n  ${fatte} votazioni nuove lette, ${voti.length - coda.length} già in archivio${saltate ? `, ${saltate} rimandate al prossimo aggiornamento${motivo ? ` (${motivo})` : ''}` : ''}`);
   // Con troppi buchi una percentuale di presenze non sarebbe onesta.
