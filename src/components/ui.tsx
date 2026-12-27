@@ -28,6 +28,11 @@ export function T({ children, size = 14, weight = 'bold', color = C.white, style
 /** Chi vuole sapere che si sta cambiando sezione dalla barra in basso. */
 export const alCambioSezione = new Set<() => void>();
 
+// Sul sito la misura della tacca la dà il CSS (scripts/prepara-web.mjs): quella calcolata da
+// react-native-safe-area-context nel browser resta a zero e la testata finirebbe sotto l'orario.
+const Bordo = (Platform.OS === 'web' ? View : SafeAreaView) as typeof SafeAreaView;
+const ALTO_WEB = Platform.OS === 'web' ? ({ paddingTop: 'var(--alto, 0px)' } as unknown as ViewStyle) : null;
+
 /** Contenitore di ogni schermata: sfondo blu notte e scorrimento. */
 export function Screen({ children, gap = 16, onRefresh, fissa }: {
   children: ReactNode; gap?: number;
@@ -49,7 +54,7 @@ export function Screen({ children, gap = 16, onRefresh, fissa }: {
     return () => { via(); alCambioSezione.delete(esci); };
   }, [nav]);
   return (
-    <SafeAreaView edges={['top']} style={s.screen}>
+    <Bordo {...(Platform.OS === 'web' ? {} : { edges: ['top'] as const })} style={[s.screen, ALTO_WEB]}>
       {Platform.OS === 'web' && !fissa ? <TiraPerAggiornare nodo={() => (scorri.current?.getScrollableNode?.() ?? null) as unknown as HTMLElement | null} azione={aggiorna} /> : null}
       <ScrollView
         ref={scorri}
@@ -59,7 +64,7 @@ export function Screen({ children, gap = 16, onRefresh, fissa }: {
       >
         {children}
       </ScrollView>
-    </SafeAreaView>
+    </Bordo>
   );
 }
 

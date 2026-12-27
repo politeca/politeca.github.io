@@ -41,7 +41,13 @@ const testa = `
 <meta property="og:title" content="Politeca">
 <meta property="og:description" content="${manifest.description}">
 <meta property="og:image" content="https://politeca.github.io/icons/icon-512.png">
-<style>html,body{background:#05070D}</style>
+<style>
+html,body{background:#05070D}
+/* Spazio da lasciare sopra (tacca, Dynamic Island, orario) e sotto (barretta di iPhone). Lo misura il telefono. */
+:root{--alto:env(safe-area-inset-top,0px);--basso:env(safe-area-inset-bottom,0px)}
+/* iPhone con la tacca, aperta dalla Home: se il telefono non desse la misura, lasciamo comunque lo spazio minimo. */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (max-aspect-ratio:1/2){:root{--alto:max(env(safe-area-inset-top,0px),50px)}}}
+</style>
 ${goat ? `<script data-goatcounter="https://${goat}.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>` : ''}
 `;
 let html = await readFile(`${DIST}/index.html`, 'utf8');

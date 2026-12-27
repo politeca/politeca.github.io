@@ -38,7 +38,7 @@ export function InstallaBanner() {
   const chiudi = () => { setVisibile(false); try { localStorage.setItem(CHIAVE, '1'); } catch { /* niente */ } };
 
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: 96, maxWidth: 520, marginHorizontal: 'auto', zIndex: 50, backgroundColor: C.card2, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(250,204,21,0.35)', padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24 }}>
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(max(14px, var(--basso, 0px) - 8px) + 82px)' as unknown as number, maxWidth: 520, marginHorizontal: 'auto', zIndex: 50, backgroundColor: C.card2, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(250,204,21,0.35)', padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24 }}>
       <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: C.yellow, alignItems: 'center', justifyContent: 'center' }}>
         <Feather name="plus-square" size={22} color={C.navy} />
       </View>

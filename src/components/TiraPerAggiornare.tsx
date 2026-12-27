@@ -1,7 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/theme';
 import { T } from './ui';
@@ -19,7 +18,6 @@ const TESTO: Record<Fase, string> = { ferma: '', tira: 'Tira per aggiornare', pr
 export function TiraPerAggiornare({ nodo, azione }: { nodo: () => HTMLElement | null; azione: () => Promise<boolean> }) {
   const [fase, setFase] = useState<Fase>('ferma');
   const [y, setY] = useState(0);
-  const alto = useSafeAreaInsets().top; // sotto la tacca dell'iPhone
   const fai = useRef(azione);
   useEffect(() => { fai.current = azione; });
 
@@ -81,7 +79,8 @@ export function TiraPerAggiornare({ nodo, azione }: { nodo: () => HTMLElement | 
 
   if (fase === 'ferma') return null;
   return (
-    <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', top: alto, left: 0, right: 0, alignItems: 'center', zIndex: 20, transform: [{ translateY: y - 44 }], opacity: Math.min(1, y / 40) }}>
+    <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', top: 'var(--alto, 0px)' as unknown as number, // sotto la tacca
+      left: 0, right: 0, alignItems: 'center', zIndex: 20, transform: [{ translateY: y - 44 }], opacity: Math.min(1, y / 40) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: C.card, borderWidth: 1, borderColor: fase === 'pronta' ? C.yellow : C.line }}>
         {fase === 'gira' ? <ActivityIndicator size="small" color={C.yellow} /> : (
           <View style={{ transform: [{ rotate: fase === 'pronta' ? '180deg' : '0deg' }] }}>
