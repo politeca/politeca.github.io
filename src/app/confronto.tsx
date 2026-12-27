@@ -1,44 +1,44 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Avatar, Back, Button, Card, Chip, NessunDato, Note, Screen, SearchBox, Section, StackBar, T, Title, VotoPill, s } from '@/components/ui';
+import { Avatar, Back, Button, Card, Chip, Icona, NessunDato, Note, Screen, SearchBox, Section, StackBar, T, Title, VotoPill, s } from '@/components/ui';
 import { HA_DATI, MEMBRI, coloreDi, dataIt, haVotato, iniziali, normalizza, ruolo, trovaMembro, votiDi, type Membro } from '@/data/parlamento';
-import { C } from '@/theme';
+import { fraseChiara } from '@/data/spiegazioni';
+import { C, type Fondo } from '@/theme';
 
-function Scelta({ membro, onCambia, colore }: { membro?: Membro; onCambia: () => void; colore: string }) {
+function Scelta({ membro, onCambia, fondo }: { membro?: Membro; onCambia: () => void; fondo: Fondo }) {
   return (
-    <Pressable onPress={onCambia} style={{ flex: 1, alignItems: 'center', gap: 4, backgroundColor: C.card, borderRadius: 16, padding: 12, borderWidth: 1.5, borderColor: colore }}>
+    <Card tono={fondo} padding={18} onPress={onCambia} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 170, borderRadius: 32 }}>
       {membro ? (
         <>
-          <Avatar initials={iniziali(membro)} ring={coloreDi(membro)} size={52} nome={membro.nome} />
-          <T size={13} weight="xbold" style={{ textAlign: 'center' }} lines={2}>{membro.nome}</T>
-          <T size={10} weight="semi" color={C.grey} style={{ textAlign: 'center' }} lines={2}>{membro.gruppo}</T>
-          <T size={11} color={colore}>Cambia</T>
+          <Avatar initials={iniziali(membro)} ring={coloreDi(membro)} size={60} nome={membro.nome} />
+          <T size={15} weight="xbold" style={{ textAlign: 'center' }} lines={2}>{membro.nome}</T>
+          <T size={11} weight="semi" style={{ textAlign: 'center' }} lines={2}>{membro.gruppo}</T>
+          <T size={12} weight="xbold" style={{ textDecorationLine: 'underline' }}>Cambia</T>
         </>
       ) : (
         <>
-          <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderStyle: 'dashed', borderColor: colore, alignItems: 'center', justifyContent: 'center' }}>
-            <Feather name="plus" size={22} color={colore} />
-          </View>
-          <T size={13} color={colore}>Scegli</T>
+          <Icona name="plus" size={34} />
+          <T size={16} weight="xbold">Scegli</T>
         </>
       )}
-    </Pressable>
+    </Card>
   );
 }
 
-function Barra({ label, a, b, fmt = (x: number) => `${x.toFixed(1).replace('.', ',')}%` }: { label: string; a: number | null; b: number | null; fmt?: (x: number) => string }) {
+function Sfida({ label, a, b, fmt = (x: number) => `${x.toFixed(1).replace('.', ',')}%` }: { label: string; a: number | null; b: number | null; fmt?: (x: number) => string }) {
   const max = Math.max(a ?? 0, b ?? 0) || 1;
   return (
-    <View style={{ gap: 6, paddingVertical: 10 }}>
-      <T size={11} color={C.grey} style={{ textAlign: 'center' }}>{label}</T>
-      <View style={[s.row, { gap: 8 }]}>
-        <T size={14} weight="xbold" color={C.yellow} style={{ width: 52 }}>{a === null ? '—' : fmt(a)}</T>
-        <View style={{ flex: 1, alignItems: 'flex-end' }}><View style={{ width: `${((a ?? 0) / max) * 100}%`, height: 8, borderRadius: 99, backgroundColor: C.yellow }} /></View>
-        <View style={{ flex: 1 }}><View style={{ width: `${((b ?? 0) / max) * 100}%`, height: 8, borderRadius: 99, backgroundColor: C.coral }} /></View>
-        <T size={14} weight="xbold" color={C.coral} style={{ width: 52, textAlign: 'right' }}>{b === null ? '—' : fmt(b)}</T>
+    <View style={{ gap: 8, paddingVertical: 14 }}>
+      <View style={s.rowBetween}>
+        <T size={18} weight="display" color={C.yellow}>{a === null ? '—' : fmt(a)}</T>
+        <T size={13} weight="semi" color={C.grey} style={{ flex: 1, textAlign: 'center' }}>{label}</T>
+        <T size={18} weight="display" color={C.coral}>{b === null ? '—' : fmt(b)}</T>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        <View style={{ flex: 1, alignItems: 'flex-end' }}><View style={{ width: `${((a ?? 0) / max) * 100}%`, height: 12, borderRadius: 6, backgroundColor: C.yellow }} /></View>
+        <View style={{ flex: 1 }}><View style={{ width: `${((b ?? 0) / max) * 100}%`, height: 12, borderRadius: 6, backgroundColor: C.coral }} /></View>
       </View>
     </View>
   );
@@ -70,28 +70,27 @@ export default function Confronto() {
   const uguali = entrambi.filter((v) => v.a === v.b).length;
   const mostrati = soloDiversi ? entrambi.filter((v) => v.a !== v.b) : stessi;
 
-  if (!HA_DATI) return <Screen><Back /><Title>Confronto</Title><NessunDato /></Screen>;
+  if (!HA_DATI) return <Screen fondo="chiaro"><Back /><Title>Confronto</Title><NessunDato /></Screen>;
 
   return (
-    <Screen gap={12}>
+    <Screen fondo="chiaro" gap={12}>
       <Back />
       <Title>Confronto</Title>
       <View style={[s.row, { alignItems: 'stretch' }]}>
-        <Scelta membro={A} colore={C.yellow} onCambia={() => { setScegli(0); setCerca(''); }} />
-        <T size={13} weight="xbold" color={C.grey} style={{ alignSelf: 'center' }}>VS</T>
-        <Scelta membro={B} colore={C.coral} onCambia={() => { setScegli(1); setCerca(''); }} />
+        <Scelta membro={A} fondo="giallo" onCambia={() => { setScegli(0); setCerca(''); }} />
+        <Scelta membro={B} fondo="corallo" onCambia={() => { setScegli(1); setCerca(''); }} />
       </View>
 
       {scegli !== null && (
-        <Card style={{ gap: 8, borderWidth: 1.5, borderColor: scegli === 0 ? C.yellow : C.coral }}>
+        <Card style={{ gap: 10 }}>
           <T size={13} weight="xbold">Scegli il {scegli === 0 ? 'primo' : 'secondo'} parlamentare</T>
-          <SearchBox value={cerca} onChange={setCerca} placeholder="Scrivi almeno 2 lettere del nome" autoFocus scuro />
+          <SearchBox value={cerca} onChange={setCerca} placeholder="Scrivi almeno 2 lettere del nome" autoFocus />
           {risultati.map((m) => (
             <Pressable key={m.id} onPress={() => { const n: [string | undefined, string | undefined] = [...ids]; n[scegli] = m.id; setIds(n); setScegli(scegli === 0 && !ids[1] ? 1 : null); setCerca(''); }} style={[s.row, { paddingVertical: 6 }]}>
-              <Avatar initials={iniziali(m)} ring={coloreDi(m)} size={34} nome={m.nome} />
+              <Avatar initials={iniziali(m)} ring={coloreDi(m)} size={40} nome={m.nome} />
               <View style={{ flex: 1 }}>
                 <T size={13}>{m.nome}</T>
-                <T size={11} weight="semi" color={C.grey} lines={1}>{ruolo(m)} · {m.gruppo}</T>
+                <T size={11} weight="semi" color={C.grey} lines={1}>{ruolo(m)}, {m.gruppo}</T>
               </View>
             </Pressable>
           ))}
@@ -100,12 +99,12 @@ export default function Confronto() {
 
       {A && B && (
         <>
-          <Card padding={14} style={{ paddingVertical: 4 }}>
-            <Barra label="Presenze alle votazioni" a={A.presenze?.presente ?? null} b={B.presenze?.presente ?? null} />
+          <Card tono="scuro" style={{ paddingVertical: 6 }}>
+            <Sfida label="Presenze alle votazioni" a={A.presenze?.presente ?? null} b={B.presenze?.presente ?? null} />
             <View style={s.divider} />
-            <Barra label="In missione" a={A.presenze?.missione ?? null} b={B.presenze?.missione ?? null} />
+            <Sfida label="In missione" a={A.presenze?.missione ?? null} b={B.presenze?.missione ?? null} />
             <View style={s.divider} />
-            <Barra label="Assenze" a={A.presenze?.assente ?? null} b={B.presenze?.assente ?? null} />
+            <Sfida label="Assenze" a={A.presenze?.assente ?? null} b={B.presenze?.assente ?? null} />
           </Card>
           {(!A.presenze || !B.presenze) && <Note>Dove vedi una lineetta la percentuale non c'è: succede per chi presiede le sedute, per i senatori a vita e per chi è entrato da poco.</Note>}
           {A.camera !== B.camera && <Note>Attenzione: uno siede alla Camera e uno al Senato. Le presenze sono calcolate su votazioni diverse.</Note>}
@@ -114,7 +113,7 @@ export default function Confronto() {
             <>
               <Section title="Sulle stesse leggi" />
               {entrambi.length > 0 ? (
-                <Card style={{ gap: 10 }}>
+                <Card tono="scuro" style={{ gap: 12 }}>
                   <View style={[s.row, { gap: 14 }]}>
                     <T size={30} weight="display" color={C.yellow}>{Math.round((uguali / entrambi.length) * 100)}%</T>
                     <T size={13} weight="semi" color={C.greyLight} style={{ flex: 1 }}>Quando hanno votato entrambi, hanno votato allo stesso modo {uguali} volte su {entrambi.length}.</T>
@@ -129,8 +128,8 @@ export default function Confronto() {
                 </View>
               ) : null}
               {mostrati.slice(0, quanti).map((v) => (
-                <Card key={v.id} padding={12} style={{ gap: 8 }} onPress={() => router.push(`/voto/${v.id}`)}>
-                  <T size={13} lines={2}>{v.titolo}</T>
+                <Card key={v.id} tono="scuro" padding={16} style={{ gap: 10 }} onPress={() => router.push(`/voto/${v.id}`)}>
+                  <T size={14} weight="xbold" lines={3}>{fraseChiara(v.ddl, v.titolo)}</T>
                   <View style={s.rowBetween}>
                     <VotoPill voto={v.a} />
                     <T size={10} weight="semi" color={C.grey}>{dataIt(v.data)}</T>

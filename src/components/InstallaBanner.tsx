@@ -1,8 +1,8 @@
-import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
-import { T } from '@/components/ui';
+import { Icona, T } from '@/components/ui';
+import { useMenu } from '@/menuStato';
 import { C } from '@/theme';
 
 // Solo sul sito: invita ad aggiungere Politeca alla schermata Home.
@@ -13,6 +13,7 @@ type EventoInstalla = Event & { prompt: () => Promise<void> };
 
 export function InstallaBanner() {
   const [visibile, setVisibile] = useState(false);
+  const conMenu = useMenu().visibile;
   const [ios, setIos] = useState(false);
   const [dentroApp, setDentroApp] = useState(false);
   const [evento, setEvento] = useState<EventoInstalla | null>(null);
@@ -34,13 +35,13 @@ export function InstallaBanner() {
     return () => { clearTimeout(t); window.removeEventListener('beforeinstallprompt', prendi); };
   }, []);
 
-  if (!visibile) return null;
+  if (!visibile || !conMenu) return null; // nelle pagine a tutto schermo coprirebbe i tasti in fondo
   const chiudi = () => { setVisibile(false); try { localStorage.setItem(CHIAVE, '1'); } catch { /* niente */ } };
 
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(max(14px, var(--basso, 0px) - 8px) + 82px)' as unknown as number, maxWidth: 520, marginHorizontal: 'auto', zIndex: 50, backgroundColor: C.card2, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(250,204,21,0.35)', padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24 }}>
-      <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: C.yellow, alignItems: 'center', justifyContent: 'center' }}>
-        <Feather name="plus-square" size={22} color={C.navy} />
+    <View style={{ position: 'absolute', left: 12, right: 12, bottom: 'calc(max(14px, var(--basso, 0px) - 8px) + 90px)' as unknown as number, maxWidth: 520, marginHorizontal: 'auto', zIndex: 50, backgroundColor: C.card, borderRadius: 28, padding: 16, flexDirection: 'row', gap: 12, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24 }}>
+      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.yellow, alignItems: 'center', justifyContent: 'center' }}>
+        <Icona name="plus-square" size={22} color={C.navy} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <T size={14} weight="bold">{dentroApp ? 'Tieni Politeca sul telefono' : 'Aggiungi Politeca alla Home'}</T>
@@ -55,12 +56,12 @@ export function InstallaBanner() {
         )}
       </View>
       {evento && !dentroApp ? (
-        <Pressable accessibilityRole="button" onPress={async () => { await evento.prompt(); chiudi(); }} style={{ backgroundColor: C.yellow, borderRadius: 12, paddingHorizontal: 14, height: 40, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" onPress={async () => { await evento.prompt(); chiudi(); }} style={{ backgroundColor: C.yellow, borderRadius: 22, paddingHorizontal: 16, height: 44, justifyContent: 'center' }}>
           <T size={13} weight="bold" color={C.navy}>Installa</T>
         </Pressable>
       ) : null}
       <Pressable accessibilityLabel="Chiudi" onPress={chiudi} hitSlop={10} style={{ padding: 4 }}>
-        <Feather name="x" size={18} color={C.grey} />
+        <Icona name="x" size={18} color={C.grey} />
       </Pressable>
     </View>
   );

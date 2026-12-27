@@ -1,13 +1,13 @@
-import Feather from '@expo/vector-icons/Feather';
-import { router } from 'expo-router';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Image, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { condividiImmagine, disegnaCartolina } from '@/cartolina';
 import { ArcoVoto } from '@/components/charts';
-import { ALTO_WEB, Back, Bordo, Button, Condividi, NessunDato, Screen, T } from '@/components/ui';
+import { ALTO_WEB, Back, Bordo, Button, Condividi, Icona, NessunDato, Screen, T } from '@/components/ui';
 import { ANNO, riepilogoAnno, type Riepilogo } from '@/data/anno';
 import { dataIt } from '@/data/parlamento';
+import { impostaMenu } from '@/menuStato';
 import { C, LARGHEZZA_MAX } from '@/theme';
 import { schermataPronta } from '@/transizioni';
 
@@ -42,7 +42,7 @@ function Entra({ children, dopo = 0, fermo }: { children: ReactNode; dopo?: numb
 }
 
 type P = { r: Riepilogo; fermo: boolean };
-const Occhiello = ({ children, colore = C.yellow }: { children: string; colore?: string }) => <T size={12} weight="xbold" color={colore} style={{ letterSpacing: 1.6, textAlign: 'center' }}>{children}</T>;
+const Occhiello = ({ children, colore = C.yellow }: { children: string; colore?: string }) => <T size={16} weight="xbold" color={colore} style={{ textAlign: 'center' }}>{children}</T>;
 const Frase = ({ children }: { children: ReactNode }) => <T size={16} weight="semi" color={C.greyLight} style={{ textAlign: 'center', lineHeight: 24 }}>{children}</T>;
 const Grande = ({ children, colore = C.white, size = 34 }: { children: ReactNode; colore?: string; size?: number }) => <T size={size} weight="display" color={colore} titolo style={{ textAlign: 'center', letterSpacing: -1.2 }}>{children}</T>;
 
@@ -61,7 +61,7 @@ function Quanti({ r, fermo }: P) {
   const alto = useSalita(100, 1100, fermo);
   return (
     <>
-      <Occhiello>LE VOTAZIONI DELL&apos;ANNO</Occhiello>
+      <Occhiello>Le votazioni dell&apos;anno</Occhiello>
       <Grande size={92} colore={C.yellow}>{n}</Grande>
       <Entra fermo={fermo} dopo={500}><Frase>voti finali e di fiducia, in {r.giornate} giornate diverse.</Frase></Entra>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 5, marginTop: 10 }} accessibilityLabel={`Mese con più votazioni: ${r.mesePieno}`}>
@@ -82,7 +82,7 @@ function Decreti({ r, fermo }: P) {
   const n = useSalita(r.decreti, 1300, fermo);
   return (
     <>
-      <Occhiello>I DECRETI-LEGGE</Occhiello>
+      <Occhiello>I decreti-legge</Occhiello>
       <Grande><Grande colore={C.yellow}>{n}</Grande> votazioni{'\n'}su {r.voti}</Grande>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, justifyContent: 'center', maxWidth: 290, alignSelf: 'center', marginVertical: 6 }}>
         {Array.from({ length: r.voti }, (_, i) => <View key={i} style={{ width: 17, height: 17, borderRadius: 9, backgroundColor: i < n ? C.yellow : C.assente }} />)}
@@ -97,7 +97,7 @@ function Indovina({ r, fermo }: P) {
   const opzioni = useMemo(() => [Math.max(1, Math.round(r.fiducie / 3)), r.fiducie, r.fiducie * 2].sort((a, b) => a - b), [r.fiducie]);
   return (
     <>
-      <Occhiello colore={C.coral}>INDOVINA</Occhiello>
+      <Occhiello colore={C.coral}>Indovina</Occhiello>
       <Grande size={27}>Quante volte il Senato ha votato la fiducia al Governo?</Grande>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
         {opzioni.map((o) => {
@@ -105,8 +105,8 @@ function Indovina({ r, fermo }: P) {
           const sbagliata = scelta === o && o !== r.fiducie;
           return (
             <Pressable key={o} disabled={scelta !== null} onPress={() => setScelta(o)} accessibilityRole="button" accessibilityLabel={`${o} volte`}
-              style={{ flex: 1, height: 88, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: giusta ? C.yellow : C.card2, borderWidth: 2, borderColor: giusta ? C.yellow : sbagliata ? C.coral : C.line, opacity: scelta !== null && !giusta && !sbagliata ? 0.45 : 1 }}>
-              <T size={30} weight="display" color={giusta ? C.navy : C.white}>{o}</T>
+              style={{ flex: 1, height: 88, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: giusta ? C.yellow : sbagliata ? C.coral : C.card, opacity: scelta !== null && !giusta && !sbagliata ? 0.45 : 1 }}>
+              <T size={30} weight="display" color={giusta || sbagliata ? C.navy : C.white}>{o}</T>
             </Pressable>
           );
         })}
@@ -129,7 +129,7 @@ function Combattuto({ r, fermo }: P) {
   const tot = v.favorevoli + v.contrari;
   return (
     <>
-      <Occhiello colore={C.coral}>IL VOTO PIÙ COMBATTUTO</Occhiello>
+      <Occhiello colore={C.coral}>Il voto più combattuto</Occhiello>
       <ArcoVoto idVoto={v.id} larghezza={290} favorevoli={v.favorevoli} contrari={v.contrari} astenuti={v.astenuti} accesi={p / 100} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 18 }}>
         <View style={{ alignItems: 'center' }}><T size={42} weight="display" color={C.yellow}>{Math.round((v.favorevoli * p) / 100)}</T><T size={11} color={C.grey}>SÌ</T></View>
@@ -146,7 +146,7 @@ function Combattuto({ r, fermo }: P) {
   );
 }
 const Collega = ({ id }: { id: string }) => (
-  <Pressable onPress={() => router.push(`/voto/${id}`)} accessibilityRole="link" hitSlop={10}><T size={13} weight="xbold" color={C.yellow}>Guarda chi ha votato come →</T></Pressable>
+  <Pressable onPress={() => router.push(`/voto/${id}`)} accessibilityRole="link" hitSlop={10}><T size={13} weight="xbold" color={C.yellow}>Guarda chi ha votato come</T></Pressable>
 );
 
 function Concorde({ r, fermo }: P) {
@@ -154,7 +154,7 @@ function Concorde({ r, fermo }: P) {
   const n = useSalita(v.favorevoli, 1400, fermo);
   return (
     <>
-      <Occhiello colore={C.teal}>NESSUN VOTO CONTRARIO</Occhiello>
+      <Occhiello colore={C.teal}>Nessun voto contrario</Occhiello>
       <Grande size={72} colore={C.teal}>{n} a 0</Grande>
       <Entra fermo={fermo} dopo={700}>
         <View style={{ gap: 8 }}>
@@ -200,6 +200,7 @@ export default function Anno() {
   const [fermo, setFermo] = useState(false);
   const scorri = useRef<ComponentRef<typeof ScrollView>>(null);
   useLayoutEffect(() => { schermataPronta(); }, []);
+  useFocusEffect(useCallback(() => { impostaMenu('notte', false); }, []));
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setFermo).catch(() => {}); }, []);
   if (!r) return <Screen><Back /><NessunDato /></Screen>;
 
@@ -217,15 +218,15 @@ export default function Anno() {
             {pagine.map((_, k) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k <= i ? C.yellow : C.line }} />)}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <T size={12} weight="xbold" color={C.grey} style={{ letterSpacing: 1.4 }}>POLITECA · {ANNO}</T>
-            <Pressable onPress={chiudi} accessibilityRole="button" accessibilityLabel="Chiudi" hitSlop={8} style={{ width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' }}><Feather name="x" size={24} color={C.white} /></Pressable>
+            <T size={14} weight="xbold">Politeca, {ANNO}</T>
+            <Pressable onPress={chiudi} accessibilityRole="button" accessibilityLabel="Chiudi" hitSlop={8} style={{ width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' }}><Icona name="x" size={24} color={C.white} /></Pressable>
           </View>
         </View>
         <ScrollView ref={scorri} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 12, gap: 16 }} showsVerticalScrollIndicator={false}>
           <Pagina key={i} r={r} fermo={fermo} />
         </ScrollView>
         <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 }, Platform.OS === 'web' ? ({ paddingBottom: 'max(20px, var(--basso, 0px))' } as object) : null]}>
-          {i > 0 ? <Pressable onPress={() => vai(i - 1)} accessibilityRole="button" accessibilityLabel="Indietro" style={{ width: 54, height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}><Feather name="arrow-left" size={20} color={C.white} /></Pressable> : null}
+          {i > 0 ? <Pressable onPress={() => vai(i - 1)} accessibilityRole="button" accessibilityLabel="Indietro" style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}><Icona name="arrow-left" size={20} color={C.white} /></Pressable> : null}
           <Button style={{ flex: 1 }} variant={ultima ? 'outline' : 'primary'} label={ultima ? 'Rivedi dall\'inizio' : i === 0 ? 'Inizia' : 'Avanti'} onPress={() => vai(ultima ? 0 : i + 1)} />
         </View>
       </View>

@@ -1,72 +1,81 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { dettaglioVoto } from '@/data/parlamento';
+import { dettaglioVoto, perc, type Presenze } from '@/data/parlamento';
 import { C } from '@/theme';
-import { T } from './ui';
+import { Card, Pill, T, useFondo } from './ui';
 
-const BASE = ['Proposta', 'Commissione', 'Aula', 'Altra Camera', 'Legge'];
-
-const W = 314;
-const H = 162;
-const DOT = 10;
-const RADII = [64, 86, 108, 130, 152];
-const COUNTS = [12, 16, 20, 24, 28]; // 100 pallini in tutto
-
-/** Emiciclo a pallini: ogni pallino è una quota dei seggi. */
-export function Emiciclo({ quote, colori, accesi }: { quote: number[]; colori: string[]; accesi?: boolean[] }) {
-  const scala = Math.min(1, (useWindowDimensions().width - 76) / W); // telefoni piccoli
-  const seats: { phi: number; x: number; y: number }[] = [];
-  RADII.forEach((r, i) => {
-    const n = COUNTS[i];
-    for (let k = 0; k < n; k++) {
-      const phi = Math.PI - (Math.PI * k) / (n - 1);
-      seats.push({ phi, x: W / 2 + r * Math.cos(phi) - DOT / 2, y: H - 5 - r * Math.sin(phi) - DOT / 2 });
+/** I posti di un'aula a semicerchio, ordinati da sinistra a destra. Il raggio dei pallini si adatta a quanti sono. */
+function posti(tot: number, larghezza: number) {
+  const file = tot > 300 ? 10 : tot > 150 ? 7 : tot > 90 ? 6 : 5;
+  const r1 = larghezza / 2 - 6;
+  const r0 = r1 * (tot > 300 ? 0.4 : 0.45);
+  const raggi = Array.from({ length: file }, (_, i) => r0 + ((r1 - r0) * i) / (file - 1));
+  const somma = raggi.reduce((a, b) => a + b, 0);
+  const passo = Math.min((Math.PI * somma) / Math.max(1, tot - file), (r1 - r0) / (file - 1));
+  const r = Math.max(2, Math.min(6.4, passo * 0.41));
+  const punti: { a: number; x: number; y: number }[] = [];
+  let messi = 0;
+  raggi.forEach((raggio, i) => {
+    const n = i === file - 1 ? tot - messi : Math.round((tot * raggio) / somma);
+    messi += n;
+    for (let j = 0; j < n; j++) {
+      const a = Math.PI - Math.PI * (n === 1 ? 0.5 : j / (n - 1));
+      punti.push({ a, x: larghezza / 2 + raggio * Math.cos(a), y: r1 + 6 - raggio * Math.sin(a) });
     }
   });
-  seats.sort((a, b) => b.phi - a.phi);
+  punti.sort((p, q) => q.a - p.a);
+  return { punti, r, altezza: r1 + 6 + r + 1, dentro: r0 };
+}
 
-  let g = 0;
-  let used = 0;
+/** Un'aula a pallini: un colore per ogni posto, da sinistra a destra. Al centro ci sta un numero. */
+export function Aula({ colori, larghezza: massima = 318, children, etichetta }: { colori: string[]; larghezza?: number; children?: ReactNode; etichetta: string }) {
+  const larghezza = Math.min(massima, useWindowDimensions().width - 72);
+  const { punti, r, altezza } = useMemo(() => posti(colori.length, larghezza), [colori.length, larghezza]);
+  if (!colori.length) return null;
   return (
-    <View style={{ width: W * scala, height: H * scala, alignSelf: 'center' }}>
-      {seats.map((seat, i) => {
-        while (used >= quote[g] && g < quote.length - 1) { g++; used = 0; }
-        used++;
-        const on = !accesi || accesi[g];
-        return (
-          <View key={i} style={{ position: 'absolute', left: seat.x * scala, top: seat.y * scala, width: DOT * scala, height: DOT * scala, borderRadius: DOT / 2, backgroundColor: colori[g], opacity: on ? 1 : 0.18 }} />
-        );
-      })}
+    <View style={{ width: larghezza, height: altezza, alignSelf: 'center' }} accessibilityRole="image" accessibilityLabel={etichetta}>
+      <Svg width={larghezza} height={altezza}>
+        {punti.map((p, i) => <Circle key={i} cx={p.x} cy={p.y} r={r} fill={colori[i]} />)}
+      </Svg>
+      {children ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>{children}</View> : null}
     </View>
   );
 }
 
-/** Le tappe di una legge, con quella attuale evidenziata. "compatta" scrive solo il nome della tappa attuale. */
-export function Tappe({ current, compatta, prima }: { current: number; compatta?: boolean; prima?: 'Camera' | 'Senato' | null }) {
-  // Se si sa da dove è partita la legge, "Aula" e "Altra Camera" prendono il nome vero.
-  const altra = prima === 'Camera' ? 'Al Senato' : 'Alla Camera';
-  const nomi = prima ? ['Proposta', 'Commissione', `Aula\n${prima}`, altra, 'Legge'] : BASE;
-  const passi = nomi.length - 1;
-  return (
-    <View style={{ gap: 6 }} accessibilityLabel={`Tappa ${current + 1} di ${nomi.length}: ${nomi[current].replace('\n', ' ')}`}>
-      <View style={{ height: 16, justifyContent: 'center' }}>
-        <View style={{ position: 'absolute', left: '10%', right: '10%', height: 2, backgroundColor: C.line }} />
-        <View style={{ position: 'absolute', left: '10%', width: `${(current / passi) * 80}%`, height: 2, backgroundColor: C.yellow }} />
-        <View style={{ flexDirection: 'row' }}>
-          {nomi.map((nome, i) => (
-            <View key={nome} style={{ flex: 1, alignItems: 'center' }}>
-              <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: i < current ? C.yellow : C.bg, borderWidth: i === current ? 4 : i < current ? 0 : 2, borderColor: i === current ? C.yellow : C.line }} />
-            </View>
-          ))}
+/** Emiciclo per gruppi: ogni pallino è un seggio. */
+export function Emiciclo({ gruppi, accesi, children }: { gruppi: { seggi: number; colore: string }[]; accesi?: boolean[]; children?: ReactNode }) {
+  const colori = useMemo(() => gruppi.flatMap((g, i) => Array<string>(g.seggi).fill(!accesi || accesi[i] ? g.colore : C.assente)), [gruppi, accesi]);
+  return <Aula colori={colori} etichetta={`Emiciclo con ${colori.length} seggi divisi per gruppo`}>{children}</Aula>;
+}
+
+/** I nomi delle tappe di una legge: se si sa da dove è partita, compaiono Camera e Senato. */
+export const nomiTappe = (prima?: 'Camera' | 'Senato' | null) =>
+  prima ? ['Proposta', 'Commissione', `Aula ${prima}`, prima === 'Camera' ? 'Al Senato' : 'Alla Camera', 'Legge'] : ['Proposta', 'Commissione', 'Aula', 'Altra Camera', 'Legge'];
+
+/** A che punto è una legge. "compatta": solo la barra e il nome della tappa di adesso. */
+export function Tappe({ current: tappa, compatta, prima, torna }: { current: number; compatta?: boolean; prima?: 'Camera' | 'Senato' | null; torna?: boolean /* il secondo ramo ha cambiato il testo: si rivota nel primo */ }) {
+  const nomi = nomiTappe(prima);
+  const current = torna && prima && !compatta ? tappa + 1 : tappa;
+  if (current > tappa) nomi.splice(3, 1, `Aula ${prima === 'Camera' ? 'Senato' : 'Camera'}`, `Di nuovo ${prima === 'Camera' ? 'alla Camera' : 'al Senato'}`);
+  const qui = useFondo();
+  const scuro = qui === 'notte' || qui === 'blu';
+  const fatta = scuro ? C.yellow : C.navy;
+  const futura = scuro ? C.line : qui === 'chiaro' ? C.greyLight : '#B9C5D6';
+  const etichetta = `Tappa ${current + 1} di ${nomi.length}: ${nomi[current]}`;
+  if (compatta) {
+    return (
+      <View style={{ gap: 6 }} accessibilityLabel={etichetta}>
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          {nomi.map((n, i) => <View key={n} style={{ flex: 1, height: 9, borderRadius: 5, backgroundColor: i < current || tappa === 4 ? fatta : i === current ? C.coral : futura }} />)}
         </View>
       </View>
-      {compatta ? <T size={11} color={C.greyLight} style={{ textAlign: 'center' }}>{nomi[current].replace('\n', ' ')}</T> : (
-        <View style={{ flexDirection: 'row' }}>
-          {nomi.map((nome, i) => <T key={nome} size={9} weight={i === current ? 'xbold' : 'semi'} color={i <= current ? C.white : C.grey} lines={nome.includes('\n') ? 2 : 1} style={{ flex: 1, textAlign: 'center', letterSpacing: -0.2 }}>{nome}</T>)}
-        </View>
-      )}
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }} accessibilityLabel={etichetta}>
+      {nomi.map((n, i) => (i < current || tappa === 4 ? <Pill key={n} label={n} bg={scuro ? C.yellow : C.bg} /> : i === current ? <Pill key={n} label={`${n}: ora`} bg={C.coral} /> : <Pill key={n} label={n} outline />))}
     </View>
   );
 }
@@ -75,72 +84,39 @@ export function Tappe({ current, compatta, prima }: { current: number; compatta?
  * L'aula del Senato a pallini per una votazione: ogni pallino è un senatore,
  * colorato con il suo voto, nell'ordine in cui siedono i gruppi (sinistra → destra).
  */
-export function ArcoVoto({ idVoto, larghezza: massima = 330, favorevoli = 0, contrari = 0, astenuti = 0, accesi = 1 }: {
+export function ArcoVoto({ idVoto, larghezza = 318, favorevoli = 0, contrari = 0, astenuti = 0, accesi = 1 }: {
   idVoto: string; accesi?: number; /* 0-1: quanta parte dell'aula si è già accesa */ larghezza?: number; favorevoli?: number; contrari?: number; astenuti?: number;
 }) {
   const { perGruppo } = useMemo(() => dettaglioVoto(idVoto), [idVoto]);
-  const larghezza = Math.min(massima, useWindowDimensions().width - 80);
   const colori: string[] = [];
+  const metti = (n: number, c: string) => { for (let i = 0; i < n; i++) colori.push(c); };
   if (perGruppo.some((g) => g.conta['SÌ'] + g.conta.NO + g.conta.ASTENUTO > 0)) {
     for (const { conta } of perGruppo) {
-      for (let i = 0; i < conta.NO; i++) colori.push(C.coral);
-      for (let i = 0; i < conta.ASTENUTO; i++) colori.push(C.greyLight);
-      for (let i = 0; i < conta['NON HA VOTATO']; i++) colori.push(C.assente);
-      for (let i = 0; i < conta['SÌ']; i++) colori.push(C.yellow);
+      metti(conta.NO, C.coral); metti(conta.ASTENUTO, C.greyLight); metti(conta['NON HA VOTATO'], C.assente); metti(conta['SÌ'], C.yellow);
     }
   } else {
     // Senza il dettaglio per nome: solo i numeri ufficiali.
-    for (let i = 0; i < contrari; i++) colori.push(C.coral);
-    for (let i = 0; i < astenuti; i++) colori.push(C.greyLight);
-    for (let i = 0; i < favorevoli; i++) colori.push(C.yellow);
+    metti(contrari, C.coral); metti(astenuti, C.greyLight); metti(favorevoli, C.yellow);
   }
-  const tot = colori.length;
-  if (!tot) return null;
-  const rows = 7;
-  const r1 = larghezza / 2 - 6;
-  const r0 = r1 * 0.45;
-  const dot = Math.max(5, Math.min(10, Math.round(larghezza / 34)));
-  const raggi = Array.from({ length: rows }, (_, i) => r0 + ((r1 - r0) * i) / (rows - 1));
-  const somma = raggi.reduce((a, b) => a + b, 0);
-  const punti: { a: number; x: number; y: number }[] = [];
-  let dati = 0;
-  raggi.forEach((r, i) => {
-    const n = i === rows - 1 ? tot - dati : Math.round((tot * r) / somma);
-    dati += n;
-    for (let j = 0; j < n; j++) {
-      const a = Math.PI - Math.PI * (n === 1 ? 0.5 : j / (n - 1));
-      punti.push({ a, x: larghezza / 2 + r * Math.cos(a), y: r1 + 4 - r * Math.sin(a) });
-    }
-  });
-  punti.sort((p, q) => q.a - p.a);
-  return (
-    <View style={{ width: larghezza, height: r1 + 4 + dot / 2, alignSelf: 'center' }} accessibilityRole="image" accessibilityLabel={`Aula: ${favorevoli} sì, ${contrari} no`}>
-      {punti.map((p, i) => (
-        <View key={i} style={{ position: 'absolute', left: p.x - dot / 2, top: p.y - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: i < tot * accesi ? colori[i] : C.assente }} />
-      ))}
-    </View>
-  );
+  const visti = colori.length * accesi;
+  return <Aula colori={colori.map((c, i) => (i < visti ? c : C.assente))} larghezza={larghezza} etichetta={`Aula: ${favorevoli} sì, ${contrari} no, ${astenuti} astenuti`} />;
 }
 
-/** Anello delle presenze: giallo presente, azzurro missione, corallo assente. */
-export function AnelloPresenze({ presente, missione, dimensione = 168 }: { presente: number; missione: number; dimensione?: number }) {
-  const sp = 12;
-  const r = (dimensione - sp) / 2;
-  const circ = 2 * Math.PI * r;
-  const tratto = (da: number, quanto: number, colore: string) => (
-    <Circle cx={dimensione / 2} cy={dimensione / 2} r={r} stroke={colore} strokeWidth={sp} fill="none"
-      strokeDasharray={`${(quanto / 100) * circ} ${circ}`} strokeDashoffset={-(da / 100) * circ}
-      transform={`rotate(-90 ${dimensione / 2} ${dimensione / 2})`} />
-  );
+/** Il numerone delle presenze: quanto c'era, quanto era in missione, quanto è mancato. */
+export function CartaPresenze({ p, di }: { p: Presenze; di: string }) {
   return (
-    <View style={{ width: dimensione, height: dimensione, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={dimensione} height={dimensione} style={{ position: 'absolute' }}>
-        {tratto(0, 100, C.coral)}
-        {tratto(presente, missione, C.sky)}
-        {tratto(0, presente, C.yellow)}
-      </Svg>
-      <T size={34} weight="display">{Math.round(presente)}<T size={18} weight="display">%</T></T>
-      <T size={10} weight="bold" color={C.grey} style={{ letterSpacing: 1.5, marginTop: 4 }}>PRESENTE</T>
-    </View>
+    <Card tono="giallo" style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+        <T size={56} weight="display" style={{ lineHeight: 58 }}>{Math.round(p.presente)}%</T>
+        <T size={14} style={{ flex: 1, textAlign: 'right' }}>presente a {p.votazioni.toLocaleString('it-IT')} {di}</T>
+      </View>
+      <View style={{ flexDirection: 'row', height: 22, gap: 4 }}>
+        {([[p.presente, C.navy], [p.missione, C.white], [p.assente, '#BE123C']] as const).map(([v, col]) => (v > 0 ? <View key={col} style={{ flex: v, minWidth: 8, borderRadius: 11, backgroundColor: col }} /> : null))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+        <T size={13}>In missione {perc(p.missione)}</T>
+        <T size={13}>Assente {perc(p.assente)}</T>
+      </View>
+    </Card>
   );
 }

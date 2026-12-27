@@ -181,6 +181,10 @@ export const spiegazioneDi = (ddl: string | null | undefined, ...testi: (string 
 /** Il nome semplice di una legge spiegata da noi; per le altre il titolo dei dati. */
 export const titoloSemplice = (ddl: string | null | undefined, titolo: string) => SPIEGAZIONI.find((x) => x.ddl === ddl)?.titolo ?? titolo;
 
+/** Una frase che si capisce al volo: il nome dato da noi, il titolo se è già corto, altrimenti la spiegazione breve. */
+export const fraseChiara = (ddl: string | null | undefined, titolo: string) =>
+  SPIEGAZIONI.find((x) => x.ddl === ddl)?.titolo ?? (titolo.length <= 48 ? titolo : breveDi(ddl)?.b.replace(/\.$/, '') ?? titolo);
+
 /** Lo stato vero, preso dai dati se la legge è tra quelle in movimento. */
 export const statoSpiegazione = (sp: Spiegazione) => {
   const l = trovaLegge(sp.ddl);

@@ -6,7 +6,7 @@ import { ArcoVoto } from '@/components/charts';
 import { CosaCambia } from '@/components/Spiegazione';
 import { Back, Button, Card, Chip, Condividi, LinkEsterno, Note, PersonRow, Pill, Screen, SearchBox, Section, StackBar, T, VotoPill, s } from '@/components/ui';
 import { type Esito4, approvato, coloreDi, dataIt, dettaglioVoto, iniziali, nomeVoto, normalizza, trovaLegge, trovaVoto } from '@/data/parlamento';
-import { spiegazioneDi } from '@/data/spiegazioni';
+import { spiegazioneDi, fraseChiara } from '@/data/spiegazioni';
 import { C } from '@/theme';
 
 const COLORE: Record<Esito4, string> = { 'SÌ': C.yellow, NO: C.coral, ASTENUTO: C.greyLight, 'NON HA VOTATO': C.assente };
@@ -26,7 +26,7 @@ export default function DettaglioVoto() {
     return (
       <Screen>
         <Back />
-        <T size={18} weight="xbold">Votazione non trovata</T>
+        <T size={24} weight="display">Votazione non trovata</T>
         <T size={13} color={C.grey}>Forse i dati sono stati aggiornati.</T>
         <Button label="Vedi tutti i voti" variant="outline" onPress={() => router.replace('/parlamento?vista=voti')} />
       </Screen>
@@ -41,64 +41,66 @@ export default function DettaglioVoto() {
   const missione = perVoto['NON HA VOTATO'].filter((x) => x.voto === 'IN MISSIONE').length;
   const assenti = perVoto['NON HA VOTATO'].filter((x) => x.voto === 'ASSENTE').length;
   const ok = approvato(v);
+  const titolo = fraseChiara(v.ddl, v.titolo);
   const scegli = (k: Esito4) => { setScelta(k); setQuanti(PASSO); };
 
   return (
     <Screen gap={14}>
       <Back right={<Condividi testo={`${v.titolo}: ${v.esito} al Senato con ${v.favorevoli} sì, ${v.contrari} no e ${v.astenuti} astenuti. Guarda chi ha votato come.`} percorso={`/voto/${v.id}`} />} />
       <View style={{ gap: 10 }}>
-        <View style={[s.row, { gap: 6, flexWrap: 'wrap' }]}>
-          <Pill label={`SENATO · ${nomeVoto(v).toUpperCase()}`} bg={C.line} color={C.white} />
-          <Pill label={v.esito.toUpperCase()} bg={ok ? C.yellow : C.coral} />
+        <View style={[s.row, { gap: 8, flexWrap: 'wrap' }]}>
+          <Pill label={`Senato, ${nomeVoto(v).toLowerCase()}`} outline />
+          <Pill label={v.esito.charAt(0).toUpperCase() + v.esito.slice(1)} bg={ok ? C.yellow : C.coral} />
         </View>
-        <T size={21} weight="displayBold" titolo style={{ lineHeight: 28 }}>{v.titolo}</T>
-        <T size={12} color={C.grey}>{dataIt(v.data)}{v.fase ? ` · ${v.fase}` : ''}</T>
+        <T size={titolo.length > 90 ? 19 : 24} weight="display" titolo>{titolo}</T>
+        {titolo !== v.titolo ? <T size={13} weight="semi" color={C.grey}>{v.titolo}</T> : null}
+        <T size={13} weight="semi" color={C.grey}>{dataIt(v.data)}{v.fase ? `, ${v.fase}` : ''}</T>
       </View>
 
-      <ArcoVoto idVoto={v.id} larghezza={330} favorevoli={v.favorevoli} contrari={v.contrari} astenuti={v.astenuti} />
+      <ArcoVoto idVoto={v.id} larghezza={340} favorevoli={v.favorevoli} contrari={v.contrari} astenuti={v.astenuti} />
       {haNomi ? <View style={s.rowBetween}><T size={10} color={C.grey}>← sinistra</T><T size={10} color={C.grey}>come siedono i gruppi in Aula</T><T size={10} color={C.grey}>destra →</T></View> : null}
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {([
-          [v.favorevoli, 'Sì', C.yellow, 'rgba(250,204,21,0.10)'],
-          [v.contrari, 'No', C.coral, 'rgba(251,113,133,0.10)'],
-          [v.astenuti, 'Astenuti', C.greyLight, 'rgba(255,255,255,0.04)'],
-        ] as const).map(([n, label, col, bg]) => (
-          <View key={label} style={{ flex: 1, borderRadius: 20, padding: 14, backgroundColor: bg, borderWidth: 1, borderColor: C.hair }}>
-            <T size={30} weight="display" color={col}>{n}</T>
-            <T size={12} weight="semi" color={C.greyLight}>{label}</T>
-          </View>
+          [v.favorevoli, 'Sì', 'giallo'],
+          [v.contrari, 'No', 'corallo'],
+          [v.astenuti, 'Astenuti', 'chiaro'],
+        ] as const).map(([n, label, tono]) => (
+          <Card key={label} tono={tono} padding={16} style={{ flex: 1 }}>
+            <T size={30} weight="display">{n}</T>
+            <T size={13} weight="xbold">{label}</T>
+          </Card>
         ))}
       </View>
       {v.tipo === 'fiducia' ? <Note>Il Governo ha posto la questione di fiducia: chi vota sì approva il testo e conferma la fiducia al Governo. Se vince il no, il Governo deve dimettersi.</Note> : null}
 
-      <CosaCambia sp={sp} ddl={v.ddl} legge={v.tipo !== 'sfiducia' && Boolean(v.ddl)} />
+      <CosaCambia tono="chiaro" sp={sp} ddl={v.ddl} legge={v.tipo !== 'sfiducia' && Boolean(v.ddl)} />
 
       {haNomi ? (
         <>
           <Section title="Come hanno votato i gruppi" />
-          <Card padding={0} style={{ paddingHorizontal: 14, paddingVertical: 4 }}>
+          <Card padding={0} style={{ paddingHorizontal: 20, paddingVertical: 8, borderRadius: 32 }}>
             {perGruppo.map(({ gruppo, conta }, i) => {
               const parti = ([['SÌ', 'sì'], ['NO', 'no'], ['ASTENUTO', 'astenuti'], ['NON HA VOTATO', 'non votanti']] as const).filter(([k]) => conta[k] > 0);
               return (
                 <View key={gruppo.nome} style={[{ paddingVertical: 11, gap: 7 }, i < perGruppo.length - 1 && s.divider]}>
                   <View style={[s.rowBetween, { gap: 8 }]}>
-                    <T size={13} weight="xbold">{gruppo.sigla}</T>
+                    <T size={14} weight="xbold">{gruppo.sigla}</T>
                     <T size={11} weight="semi" color={C.greyLight} style={{ flex: 1, textAlign: 'right' }}>
-                      {parti.map(([k, nome]) => `${conta[k]} ${nome}`).join(' · ')}
+                      {parti.map(([k, nome]) => `${conta[k]} ${nome}`).join(', ')}
                     </T>
                   </View>
-                  <StackBar height={7} parts={ORDINE.map((k) => ({ value: conta[k], color: COLORE[k] }))} />
+                  <StackBar height={9} parts={ORDINE.map((k) => ({ value: conta[k], color: COLORE[k] }))} />
                 </View>
               );
             })}
           </Card>
 
           <Section title="Senatore per senatore" />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {ORDINE.map((k) => <Chip key={k} label={`${NOME[k]} (${perVoto[k].length})`} on={scelta === k} onPress={() => scegli(k)} />)}
           </View>
-          {scelta === 'NON HA VOTATO' && missione + assenti > 0 ? <T size={12} weight="semi" color={C.greyLight}>{missione} in missione o in congedo (assenza giustificata) · {assenti} assenti</T> : null}
+          {scelta === 'NON HA VOTATO' && missione + assenti > 0 ? <T size={12} weight="semi" color={C.greyLight}>{missione} in missione o in congedo (assenza giustificata), {assenti} assenti</T> : null}
           <SearchBox value={cerca} onChange={setCerca} placeholder="Cerca un senatore o un gruppo" />
           <View style={{ gap: 8 }}>
             {nomi.slice(0, quanti).map(({ m, voto }) => (

@@ -1,9 +1,8 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Chip, NessunDato, PersonRow, Presenze, Screen, SearchBox, Section, T, Title, s } from '@/components/ui';
+import { Back, Button, Card, Chip, Icona, NessunDato, PersonRow, Presenze, Screen, SearchBox, Section, T, Title, s } from '@/components/ui';
 import { HA_DATI, MEMBRI, coloreDi, iniziali, normalizza, type Ramo } from '@/data/parlamento';
 import { useSeguiti } from '@/data/seguiti';
 import { C } from '@/theme';
@@ -22,30 +21,31 @@ export default function Politici() {
   }, [ramo, cerca]);
 
   return (
-    <Screen gap={14}>
+    <Screen fondo="chiaro" gap={14}>
+      <Back />
       <Title>Politici</Title>
       <SearchBox value={cerca} onChange={(t) => { setCerca(t); setQuanti(PASSO); }} placeholder="Cerca per nome, gruppo o regione" />
 
       {!cerca && (
         <>
-          <Card style={[s.row, { backgroundColor: C.yellow, gap: 14 }]} onPress={() => router.push('/tuo-parlamentare')}>
-            <Feather name="map-pin" size={30} color={C.navy} />
+          <Card tono="giallo" style={[s.row, { gap: 14 }]} onPress={() => router.push('/tuo-parlamentare')}>
+            <Icona name="map-pin" size={30}  />
             <View style={{ flex: 1 }}>
-              <T size={17} weight="xbold" color={C.navy}>I tuoi parlamentari</T>
-              <T size={12} color={C.navy}>Scegli la tua regione e scopri chi è stato eletto lì</T>
+              <T size={20} weight="display">I tuoi parlamentari</T>
+              <T size={12} >Scegli la tua regione e scopri chi è stato eletto lì</T>
             </View>
-            <Feather name="chevron-right" size={22} color={C.navy} />
+            <Icona name="chevron-right" size={22}  />
           </Card>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Card style={{ flex: 1, gap: 6 }} padding={14} onPress={() => router.push('/confronto')}>
-              <Feather name="sliders" size={22} color={C.coral} />
-              <T size={14} weight="xbold">Confronta</T>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <Card tono="corallo" style={{ flex: 1, gap: 8 }} onPress={() => router.push('/confronto')}>
+              <Icona name="sliders" size={22} color={C.coral} />
+              <T size={17} weight="xbold">Confronta</T>
               <T size={11} weight="semi" color={C.grey}>Due politici a confronto</T>
             </Card>
-            <Card style={{ flex: 1, gap: 6 }} padding={14} onPress={() => router.push('/notifiche')}>
-              <Feather name="star" size={22} color={C.sky} />
-              <T size={14} weight="xbold">Seguiti</T>
-              <T size={11} weight="semi" color={C.grey}>{seg.politici.length} politici · {seg.leggi.length} leggi</T>
+            <Card tono="scuro" style={{ flex: 1, gap: 8 }} onPress={() => router.push('/notifiche')}>
+              <Icona name="star" size={22} color={C.sky} />
+              <T size={17} weight="xbold">Seguiti</T>
+              <T size={11} weight="semi" color={C.grey}>{seg.politici.length} politici, {seg.leggi.length} leggi</T>
             </Card>
           </View>
         </>
@@ -59,14 +59,14 @@ export default function Politici() {
             <Chip label="Camera" on={ramo === 'camera'} onPress={() => { setRamo('camera'); setQuanti(PASSO); }} />
             <Chip label="Senato" on={ramo === 'senato'} onPress={() => { setRamo('senato'); setQuanti(PASSO); }} />
           </View>
-          <T size={11} color={C.grey}>{lista.length} parlamentari · in ordine alfabetico</T>
+          <T size={11} color={C.grey}>{lista.length} parlamentari, in ordine alfabetico</T>
           {lista.slice(0, quanti).map((m) => (
             <PersonRow
               key={m.id}
               initials={iniziali(m)}
               ring={coloreDi(m)}
               name={m.nome}
-              meta={`${m.camera === 'camera' ? 'Camera' : 'Senato'} · ${m.gruppo}`}
+              meta={`${m.camera === 'camera' ? 'Camera' : 'Senato'}, ${m.gruppo}`}
               right={<Presenze p={m.presenze} />}
               href={`/politico/${m.id}`}
             />

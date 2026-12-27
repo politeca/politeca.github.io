@@ -1,9 +1,8 @@
-import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { C } from '@/theme';
-import { T } from './ui';
+import { Icona, T } from './ui';
 
 const SCATTO = 70; // quanto bisogna tirare (in punti) perché parta
 const MAX = 100;
@@ -81,10 +80,10 @@ export function TiraPerAggiornare({ nodo, azione }: { nodo: () => HTMLElement | 
   return (
     <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', top: 'var(--alto, 0px)' as unknown as number, // sotto la tacca
       left: 0, right: 0, alignItems: 'center', zIndex: 20, transform: [{ translateY: y - 44 }], opacity: Math.min(1, y / 40) }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: C.card, borderWidth: 1, borderColor: fase === 'pronta' ? C.yellow : C.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: C.card, borderWidth: 2, borderColor: fase === 'pronta' ? C.yellow : C.card }}>
         {fase === 'gira' ? <ActivityIndicator size="small" color={C.yellow} /> : (
           <View style={{ transform: [{ rotate: fase === 'pronta' ? '180deg' : '0deg' }] }}>
-            <Feather name={fase === 'fatto' ? 'check' : fase === 'errore' ? 'wifi-off' : 'arrow-down'} size={16} color={fase === 'errore' ? C.coral : C.yellow} />
+            <Icona name={fase === 'fatto' ? 'check' : fase === 'errore' ? 'wifi-off' : 'arrow-down'} size={16} color={fase === 'errore' ? C.coral : C.yellow} />
           </View>
         )}
         <T size={12} weight="xbold">{TESTO[fase]}</T>

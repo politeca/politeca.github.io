@@ -3,8 +3,8 @@ import { View } from 'react-native';
 
 import { Emiciclo } from '@/components/charts';
 import { NotiziaCard } from '@/components/NotiziaCard';
-import { Avatar, Back, Card, Chip, NessunDato, Note, Screen, Segmented, StackBar, T, Title, s } from '@/components/ui';
-import { EURODEPUTATI, GRUPPI_UE, quotePallini } from '@/data/parlamento';
+import { Avatar, Back, Card, Chip, NessunDato, Note, Screen, Segmented, T, Title, s } from '@/components/ui';
+import { EURODEPUTATI, GRUPPI_UE } from '@/data/parlamento';
 import { useNotizie } from '@/data/notizie';
 import { C } from '@/theme';
 
@@ -17,6 +17,8 @@ const ISTITUZIONI = [
   { nome: 'Consiglio europeo', testo: "Riunisce i capi di Stato o di governo: per l'Italia il Presidente del Consiglio. Decide le priorità politiche dell'Unione, ma non fa le leggi." },
 ];
 
+const TONI = ['giallo', 'chiaro', 'corallo', 'blu'] as const;
+
 export default function Europa() {
   const [vista, setVista] = useState<'pe' | 'news' | 'come'>('pe');
   const [filtro, setFiltro] = useState<string | null>(null);
@@ -26,7 +28,6 @@ export default function Europa() {
     () => GRUPPI_UE.map((g, i) => ({ ...g, colore: COLORI_UE[i], seggi: EURODEPUTATI.filter((m) => m.gruppo === g.sigla).length })).filter((g) => g.seggi > 0),
     [],
   );
-  const quote = quotePallini(gruppi);
   const lista = EURODEPUTATI.filter((m) => !filtro || m.gruppo === filtro);
   const notizieUe = news.notizie.filter((n) => n.categoria === 'Europa').slice(0, 12);
 
@@ -38,26 +39,22 @@ export default function Europa() {
 
       {vista === 'pe' && (EURODEPUTATI.length === 0 ? <NessunDato /> : (
         <>
-          <Card style={{ gap: 10 }}>
-            <View style={[s.row, { alignItems: 'baseline', gap: 6 }]}>
-              <T size={30} weight="xbold">{EURODEPUTATI.length}</T>
-              <T size={14} color={C.grey}>eurodeputati eletti in Italia</T>
-            </View>
-            <Emiciclo quote={quote} colori={gruppi.map((g) => g.colore)} accesi={gruppi.map((g) => !filtro || g.sigla === filtro)} />
-            <StackBar parts={gruppi.map((g) => ({ value: g.seggi, color: g.colore }))} />
+          <Card style={{ gap: 14 }}>
+            <Emiciclo gruppi={gruppi} accesi={gruppi.map((g) => !filtro || g.sigla === filtro)}><T size={38} weight="display">{filtro ? lista.length : EURODEPUTATI.length}</T></Emiciclo>
+            <T size={15} weight="xbold" style={{ textAlign: 'center' }}>{filtro ? gruppi.find((g) => g.sigla === filtro)?.nome : 'eurodeputati eletti in Italia'}</T>
             <T size={11} weight="semi" color={C.grey} style={{ textAlign: 'center' }}>Gruppi europei nell'ordine in cui siedono a Strasburgo</T>
           </Card>
           {gruppi.map((g) => (
-            <Card key={g.sigla} padding={12} style={[s.row, { borderWidth: 1.5, borderColor: filtro === g.sigla ? g.colore : 'transparent' }]} onPress={() => setFiltro(filtro === g.sigla ? null : g.sigla)}>
-              <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: g.colore }} />
+            <Card key={g.sigla} padding={14} tono={filtro === g.sigla ? 'chiaro' : undefined} style={s.row} onPress={() => setFiltro(filtro === g.sigla ? null : g.sigla)}>
+              <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: g.colore }} />
               <View style={{ flex: 1 }}>
-                <T size={13}>{g.nome}</T>
+                <T size={14} weight="xbold">{g.nome}</T>
                 <T size={11} weight="semi" color={C.grey}>{g.sigla}</T>
               </View>
-              <T size={15} weight="xbold">{g.seggi}</T>
+              <T size={18} weight="display">{g.seggi}</T>
             </Card>
           ))}
-          <View style={[s.row, { gap: 6, flexWrap: 'wrap' }]}>
+          <View style={[s.row, { gap: 8, flexWrap: 'wrap' }]}>
             <Chip label="Tutti" on={filtro === null} onPress={() => setFiltro(null)} />
             {gruppi.map((g) => <Chip key={g.sigla} label={g.sigla} on={filtro === g.sigla} onPress={() => setFiltro(g.sigla)} />)}
           </View>
@@ -67,7 +64,7 @@ export default function Europa() {
               <Card key={m.id} padding={12} style={s.row}>
                 <Avatar initials={(m.nome[0] + m.cognome[0]).toUpperCase()} ring={g?.colore ?? C.grey} nome={m.nome} />
                 <View style={{ flex: 1 }}>
-                  <T size={14}>{m.nome}</T>
+                  <T size={15} weight="xbold">{m.nome}</T>
                   <T size={11} weight="semi" color={C.grey}>{g?.nome ?? m.gruppo}</T>
                 </View>
               </Card>
@@ -84,10 +81,10 @@ export default function Europa() {
         </>
       )}
 
-      {vista === 'come' && ISTITUZIONI.map((x) => (
-        <Card key={x.nome} style={{ gap: 6 }}>
-          <T size={15} weight="xbold">{x.nome}</T>
-          <T size={13} weight="semi" color={C.greyLight}>{x.testo}</T>
+      {vista === 'come' && ISTITUZIONI.map((x, i) => (
+        <Card key={x.nome} tono={TONI[i % 4]} style={{ gap: 8 }}>
+          <T size={19} weight="display">{x.nome}</T>
+          <T size={14} weight="semi">{x.testo}</T>
         </Card>
       ))}
     </Screen>

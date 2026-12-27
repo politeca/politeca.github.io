@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 
 import { InstallaBanner } from '@/components/InstallaBanner';
+import { Menu } from '@/components/Menu';
 import { caricaDatiSalvati, scaricaDatiNuovi } from '@/data/aggiornamento';
 import { alDatiNuovi } from '@/data/aggiornaTutto';
 import { C } from '@/theme';
@@ -70,6 +71,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       {Platform.OS === 'web' ? <InstallaBanner /> : null}
       <Stack key={versione} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }} />
+      <Menu />
     </>
   );
 }

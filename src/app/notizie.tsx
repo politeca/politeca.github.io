@@ -16,7 +16,7 @@ export default function Notizie() {
   const lista = news.notizie.filter((n) => (filtro === 'Tutte' || n.categoria === filtro) && (!fonte || n.fonte === fonte));
 
   return (
-    <Screen gap={12} onRefresh={news.aggiorna}>
+    <Screen fondo="chiaro" gap={12} onRefresh={news.aggiorna}>
       <Back label="Oggi" />
       <Title>Notizie</Title>
       <FilaChip>
@@ -26,7 +26,7 @@ export default function Notizie() {
         <Chip label="Tutte le fonti" on={fonte === null} onPress={() => setFonte(null)} />
         {FONTI.map((f) => <Chip key={f.nome} label={f.nome} on={fonte === f.nome} onPress={() => setFonte(f.nome)} />)}
       </FilaChip>
-      <T size={11} color={C.grey}>{lista.length} notizie{news.quando ? ` · controllate ${quanto(news.quando)}` : ''}</T>
+      <T size={11} color={C.grey} style={{ paddingHorizontal: 4 }}>{lista.length} notizie{news.quando ? `, controllate ${quanto(news.quando)}` : ''}</T>
 
       {news.caricamento && news.notizie.length === 0 ? <ActivityIndicator color={C.yellow} style={{ marginVertical: 30 }} /> : null}
       {lista.slice(0, quante).map((n) => <NotiziaCard key={n.id} n={n} />)}

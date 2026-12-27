@@ -41,7 +41,7 @@ type Metodo = ((...a: unknown[]) => void) & { animato?: true };
 export function attivaTransizioni() {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   const r = router as unknown as Record<string, Metodo>;
-  for (const [nome, verso] of [['push', 'avanti'], ['replace', 'avanti'], ['back', 'indietro']] as const) {
+  for (const [nome, verso] of [['push', 'avanti'], ['replace', 'avanti'], ['back', 'indietro'], ['dismissTo', 'indietro']] as const) {
     const originale = r[nome];
     if (typeof originale !== 'function' || originale.animato) continue;
     const nuovo: Metodo = (...a) => conTransizione(verso, () => originale(...a));

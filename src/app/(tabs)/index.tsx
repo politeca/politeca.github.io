@@ -1,155 +1,163 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { ArcoVoto } from '@/components/charts';
-import { NotiziaCard } from '@/components/NotiziaCard';
-import { Button, Card, Chip, FilaChip, Logo, NessunDato, Pill, Screen, Section, T, s } from '@/components/ui';
+import { Tappe } from '@/components/charts';
+import { NotiziaRiga } from '@/components/NotiziaCard';
+import { Button, Card, Icona, Logo, NessunDato, Pill, Screen, Section, Su, T, Tondo, s } from '@/components/ui';
 import { ANNO, riepilogoAnno } from '@/data/anno';
-import { AGGIORNATO, LEGGI, tappaBreve, VOTI_SENATO, approvato, dataIt, nomeVoto } from '@/data/parlamento';
+import { sondaggiVietati } from '@/data/contenuti';
 import { quanto, useNotizie } from '@/data/notizie';
+import { AGGIORNATO, LEGGI, VOTI_SENATO, dataIt, percorsoLegge, tappaBreve, type Legge } from '@/data/parlamento';
 import { useSeguiti } from '@/data/seguiti';
-import { SPIEGAZIONI, statoSpiegazione, titoloSemplice } from '@/data/spiegazioni';
+import { SPIEGAZIONI, breveDi, fraseChiara, statoSpiegazione } from '@/data/spiegazioni';
+import { useVotaTu, type Scelta } from '@/data/votaTu';
 import { C } from '@/theme';
 
-const FILTRI = ['Tutte', 'Governo', 'Parlamento', 'Europa', 'Politica'];
+const fraseLegge = (l: Legge) => breveDi(l.id)?.b ?? fraseChiara(l.id, l.titolo);
+const RISPOSTE: [Scelta, string][] = [['si', 'Sì'], ['no', 'No'], ['ast', 'Mi astengo']];
 
 export default function Oggi() {
-  const [filtro, setFiltro] = useState('Tutte');
-  const ultimo = VOTI_SENATO[0];
+  const { width } = useWindowDimensions();
   const news = useNotizie();
   const seg = useSeguiti();
-  const notizie = news.notizie.filter((n) => filtro === 'Tutte' || n.categoria === filtro);
-  const oggi = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
-  const statoNews = news.caricamento ? 'Aggiorno…' : news.errore ? 'Non raggiungibili' : news.quando ? `Controllate ${quanto(news.quando)}` : 'Controllate';
+  const vota = useVotaTu();
+  const oggi = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const statoNews = news.caricamento ? 'Aggiorno…' : news.errore ? 'Non raggiungibili' : news.quando ? `controllate ${quanto(news.quando)}` : '';
+  const legge = LEGGI.find((l) => breveDi(l.id));
+  const annoVisibile = new Date() < new Date('2027-02-01') && Boolean(riepilogoAnno());
+  const q = vota.prossima;
 
   return (
-    <Screen onRefresh={news.aggiorna}>
-      <View style={s.rowBetween}>
-        <View style={s.row}>
-          <Logo />
-          <T size={16} weight="xbold" style={{ letterSpacing: 1.5 }}>POLITECA</T>
+    <Screen onRefresh={news.aggiorna} gap={12}>
+      <View style={[s.rowBetween, { paddingHorizontal: 4, paddingBottom: 4 }]}>
+        <View style={{ gap: 2, flex: 1 }}>
+          <T size={13} weight="semi" color={C.grey}>{oggi.charAt(0).toUpperCase() + oggi.slice(1)}</T>
+          <T size={width < 375 ? 21 : 24} weight="display" titolo>Oggi in 4 mosse</T>
         </View>
-        <Pressable onPress={() => router.push('/notifiche')} accessibilityRole="button" accessibilityLabel={seg.quanteNovita ? `Seguiti, ${seg.quanteNovita} novità` : 'Politici e leggi che segui'} style={[s.tasto, { width: 44, paddingHorizontal: 0 }]}>
-          <Feather name="bell" size={20} color={C.white} />
+        <Tondo icona="bell" etichetta={seg.quanteNovita ? `Seguiti, ${seg.quanteNovita} novità` : 'Politici e leggi che segui'} onPress={() => router.push('/notifiche')}>
           {seg.quanteNovita > 0 ? (
-            <View style={{ position: 'absolute', top: -5, right: -5, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center' }}>
-              <T size={11} weight="xbold" color={C.navy}>{seg.quanteNovita > 9 ? '9+' : seg.quanteNovita}</T>
-            </View>
+            <Su value="corallo">
+              <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center' }}>
+                <T size={11} weight="xbold">{seg.quanteNovita > 9 ? '9+' : seg.quanteNovita}</T>
+              </View>
+            </Su>
           ) : null}
-        </Pressable>
+        </Tondo>
+        {width >= 345 ? <Logo size={42} /> : null}
       </View>
 
-      <View>
-        <T size={12} color={C.grey} style={{ letterSpacing: 1.2 }}>{oggi}</T>
-        <T size={38} weight="display" titolo style={{ letterSpacing: -1.4 }}>Oggi in{'\n'}<T size={38} weight="display" color={C.yellow} style={{ letterSpacing: -1.4 }}>politica.</T></T>
-      </View>
-
-      {new Date() < new Date('2027-02-01') && riepilogoAnno() ? (
-        <Card style={{ backgroundColor: C.yellow, flexDirection: 'row', alignItems: 'center', gap: 14 }} onPress={() => router.push('/anno')}>
-          <View style={{ flex: 1 }}>
-            <T size={11} weight="xbold" color={C.navy} style={{ letterSpacing: 1.2 }}>NOVITÀ</T>
-            <T size={18} weight="displayBold" color={C.navy}>Il {ANNO} al Senato</T>
-            <T size={12} weight="semi" color={C.navy}>Un anno di voti in un minuto, da condividere.</T>
+      {!VOTI_SENATO.length ? <NessunDato /> : q ? (
+        <Card tono="giallo" style={{ gap: 14 }}>
+          <T size={14} weight="xbold">Vota tu</T>
+          <Pressable onPress={() => router.push(`/vota?v=${q.voto.id}`)} accessibilityRole="link" style={{ gap: 12 }}>
+            <T size={q.titolo.length > 80 ? 21 : 26} weight="display">{q.titolo}</T>
+            {q.punti[0] ? <T size={15} weight="semi" lines={3}>{q.punti[0]}</T> : null}
+            <T size={14} weight="semi">Il Senato l&apos;ha votata davvero. Scegli prima tu, poi scopri com&apos;è andata.</T>
+          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {RISPOSTE.map(([k, nome]) => <Button key={k} label={nome} style={{ flex: k === 'ast' ? 1.25 : 1, borderRadius: 18, paddingHorizontal: 4 }} onPress={() => router.push(`/vota?v=${q.voto.id}&s=${k}`)} />)}
           </View>
-          <Feather name="play-circle" size={34} color={C.navy} />
+        </Card>
+      ) : (
+        <Card tono="giallo" style={{ gap: 12 }} onPress={() => router.push('/vota')}>
+          <T size={14} weight="xbold">Vota tu</T>
+          <T size={24} weight="display">Hai votato tutte le {vota.fatte} leggi</T>
+          <T size={15} weight="semi">Guarda quante volte hai scelto come il Senato.</T>
+        </Card>
+      )}
+
+      {legge ? (
+        <Card tono="chiaro" style={[s.row, { gap: 16 }]} onPress={() => router.push(`/legge/${legge.id}`)}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <T size={13} color={C.grey}>Una legge in dieci secondi</T>
+            <T size={18} weight="xbold" lines={5}>{fraseLegge(legge)}</T>
+          </View>
+          <Su value="giallo"><View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: C.yellow, alignItems: 'center', justifyContent: 'center' }}><Icona name="file-text" size={25} /></View></Su>
         </Card>
       ) : null}
 
-      {ultimo ? (
-        <View style={{ gap: 10 }}>
-          <Card padding={20} style={{ gap: 14, backgroundColor: C.card2, borderRadius: 28 }} onPress={() => router.push(`/voto/${ultimo.id}`)}>
-            <View style={s.rowBetween}>
-              <T size={11} weight="xbold" color={C.yellow} style={{ letterSpacing: 1.6 }}>{ultimo.tipo === 'fiducia' ? 'ULTIMA FIDUCIA' : 'ULTIMO VOTO'} · SENATO</T>
-              <T size={11} weight="semi" color={C.grey}>{dataIt(ultimo.data, { day: 'numeric', month: 'short' }).toUpperCase()}</T>
-            </View>
-            <ArcoVoto idVoto={ultimo.id} larghezza={290} favorevoli={ultimo.favorevoli} contrari={ultimo.contrari} astenuti={ultimo.astenuti} />
-            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 26 }}>
-              {([[ultimo.favorevoli, 'SÌ', C.yellow], [ultimo.contrari, 'NO', C.coral], [ultimo.astenuti, 'ASTENUTI', C.greyLight]] as const).map(([n, label, col]) => (
-                <View key={label} style={{ alignItems: 'center' }}><T size={32} weight="display" color={col}>{n}</T><T size={10} weight="bold" color={C.grey} style={{ letterSpacing: 2 }}>{label}</T></View>
-              ))}
-            </View>
-            <T size={17} weight="bold" lines={4}>{titoloSemplice(ultimo.ddl, ultimo.titolo)}</T>
-            <View style={s.rowBetween}>
-              <View style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99, backgroundColor: approvato(ultimo) ? 'rgba(250,204,21,0.14)' : 'rgba(251,113,133,0.14)' }}>
-                <T size={12} weight="bold" color={approvato(ultimo) ? C.yellow : C.coral}>● {ultimo.esito.charAt(0).toUpperCase() + ultimo.esito.slice(1)}</T>
-              </View>
-              <T size={13} weight="semi">Chi ha votato come →</T>
-            </View>
-          </Card>
-          {VOTI_SENATO.slice(1, 3).map((v) => (
-            <Card key={v.id} padding={12} style={s.row} onPress={() => router.push(`/voto/${v.id}`)}>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Card tono="corallo" padding={18} style={{ flex: 1, minHeight: 158, justifyContent: 'space-between', gap: 10, borderRadius: 32 }} onPress={() => router.push('/parlamento?vista=magg')}>
+          <Svg width={104} height={54} viewBox="0 0 104 54">
+            <Path d="M8 50a44 44 0 0 1 88 0" fill="none" stroke={C.navy} strokeWidth={13} strokeDasharray="6 6" />
+            <Path d="M30 50a22 22 0 0 1 44 0" fill="none" stroke={C.navy} strokeWidth={11} strokeDasharray="6 6" />
+          </Svg>
+          <T size={17} weight="xbold">Costruisci la tua maggioranza</T>
+        </Card>
+        <Card padding={18} style={{ flex: 1, minHeight: 158, justifyContent: 'space-between', gap: 10, borderRadius: 32 }} onPress={() => router.push(annoVisibile ? '/anno' : '/quiz')}>
+          <T size={width < 375 ? 30 : 36} weight="display" color={C.yellow}>{annoVisibile ? ANNO : 'Quiz'}</T>
+          <T size={17} weight="xbold">{annoVisibile ? 'Un anno al Senato, in un minuto' : 'Quanto ne sai del Parlamento?'}</T>
+        </Card>
+      </View>
+
+      <Card tono="chiaro" style={{ paddingBottom: 14 }}>
+        <View style={s.rowBetween}>
+          <T size={20} weight="display" titolo>Notizie</T>
+          <T size={12} weight="semi" color={news.errore ? C.coral : C.grey}>{statoNews}</T>
+        </View>
+        {news.caricamento && news.notizie.length === 0 ? <ActivityIndicator color={C.navy} style={{ marginVertical: 24 }} /> : null}
+        {news.notizie.slice(0, 5).map((n, i, a) => <NotiziaRiga key={n.id} n={n} ultima={i === a.length - 1} />)}
+        {!news.caricamento && news.notizie.length === 0 ? <T size={14} weight="semi" style={{ paddingVertical: 14 }}>{news.errore ? 'Le notizie non si caricano: controlla la connessione.' : 'Nessuna notizia in questo momento.'}</T> : null}
+        <Button label={news.errore && !news.notizie.length ? 'Riprova' : 'Tutte le notizie'} variant="outline" style={{ marginTop: 12 }} onPress={() => (news.errore && !news.notizie.length ? news.aggiorna() : router.push('/notizie'))} />
+      </Card>
+
+      {VOTI_SENATO.length ? (
+        <Card style={{ gap: 6 }}>
+          <T size={20} weight="display" titolo style={{ paddingBottom: 4 }}>Ultimi voti al Senato</T>
+          {VOTI_SENATO.slice(0, 4).map((v) => (
+            <Pressable key={v.id} accessibilityRole="link" onPress={() => router.push(`/voto/${v.id}`)} style={({ pressed }) => [s.row, { gap: 14, paddingVertical: 8, opacity: pressed ? 0.7 : 1 }]}>
               <View style={{ flex: 1, gap: 2 }}>
-                <T size={13} lines={2}>{titoloSemplice(v.ddl, v.titolo)}</T>
-                <T size={11} weight="semi" color={C.grey}>{dataIt(v.data, { day: 'numeric', month: 'long' })} · {nomeVoto(v)}</T>
+                <T size={14} weight="xbold" lines={3}>{fraseChiara(v.ddl, v.titolo)}</T>
+                <T size={11} weight="semi" color={C.grey}>{dataIt(v.data, { day: 'numeric', month: 'long' })}{v.tipo === 'fiducia' ? ', voto di fiducia' : ''}</T>
               </View>
-              <T size={13} weight="xbold"><T size={13} weight="xbold" color={C.yellow}>{v.favorevoli}</T> – <T size={13} weight="xbold" color={C.coral}>{v.contrari}</T></T>
+              <T size={19} weight="display" color={C.yellow}>{v.favorevoli}<T size={13} weight="display" style={{ letterSpacing: 1 }}> a </T><T size={19} weight="display" color={C.coral}>{v.contrari}</T></T>
+            </Pressable>
+          ))}
+          <Button label="Tutti i voti" variant="outline" style={{ marginTop: 8 }} onPress={() => router.push('/parlamento?vista=voti')} />
+        </Card>
+      ) : null}
+
+      <View style={{ gap: 12, paddingTop: 10 }}>
+        <Section title="Cosa cambia per te" link="Tutte" onLink={() => router.push('/spiegate')} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }} style={{ marginHorizontal: -16 }}>
+          {SPIEGAZIONI.map((sp, i) => (
+            <Card key={sp.id} tono={(['corallo', 'chiaro', 'giallo'] as const)[i % 3]} style={{ width: 226, minHeight: 170, gap: 14, justifyContent: 'space-between' }} onPress={() => router.push(`/spiegata/${sp.id}`)}>
+              <T size={19} weight="display" lines={4}>{sp.titolo}</T>
+              <Pill label={statoSpiegazione(sp) === 'È LEGGE' ? 'È legge' : 'In Parlamento'} bg={C.bg} style={{ alignSelf: 'flex-start' }} />
             </Card>
           ))}
-          <Button label="Tutti i voti del Senato" variant="outline" onPress={() => router.push('/parlamento?vista=voti')} />
-        </View>
-      ) : <NessunDato />}
-
-      <View style={{ gap: 10 }}>
-        <Section title="Cosa cambia per te" link="Tutte" onLink={() => router.push('/spiegate')} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 20 }} style={{ marginRight: -20 }}>
-          {SPIEGAZIONI.map((sp) => {
-            const stato = statoSpiegazione(sp);
-            return (
-              <Card key={sp.id} padding={16} style={{ width: 232, gap: 10, justifyContent: 'space-between' }} onPress={() => router.push(`/spiegata/${sp.id}`)}>
-                <Pill label={stato} bg={stato === 'È LEGGE' ? C.yellow : C.line} color={stato === 'È LEGGE' ? C.navy : C.white} style={{ alignSelf: 'flex-start' }} />
-                <T size={15} weight="xbold" lines={3} style={{ flex: 1 }}>{sp.titolo}</T>
-                <T size={12} color={C.yellow}>Leggi in un minuto →</T>
-              </Card>
-            );
-          })}
         </ScrollView>
       </View>
 
-      {LEGGI.length > 0 && (
-        <View style={{ gap: 10 }}>
+      {LEGGI.length > 0 ? (
+        <View style={{ gap: 12, paddingTop: 10 }}>
           <Section title="Leggi che si muovono" link="Tutte" onLink={() => router.push('/leggi')} />
-          {LEGGI.slice(0, 3).map((l) => (
-            <Card key={l.id} padding={12} style={s.row} onPress={() => router.push(`/legge/${l.id}`)}>
-              <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-                <T size={9} color={C.grey}>{dataIt(l.data, { month: 'short' }).toUpperCase()}</T>
-                <T size={16} weight="xbold">{dataIt(l.data, { day: 'numeric' })}</T>
-              </View>
-              <View style={{ flex: 1 }}>
-                <T size={13} lines={2}>{titoloSemplice(l.id, l.titolo)}</T>
-                <T size={11} weight="semi" color={C.grey}>{tappaBreve(l)} · {l.fase}</T>
-              </View>
-              {l.tappa === 4 ? <Pill label="LEGGE" bg={C.teal} /> : <Feather name="chevron-right" size={18} color={C.grey} />}
+          {LEGGI.filter((l) => l !== legge).slice(0, 3).map((l) => (
+            <Card key={l.id} style={{ gap: 12 }} onPress={() => router.push(`/legge/${l.id}`)}>
+              <T size={16} weight="xbold" lines={3}>{fraseLegge(l)}</T>
+              <Tappe current={l.tappa} prima={percorsoLegge(l).prima} compatta />
+              <T size={12} weight="semi" color={C.grey}>{tappaBreve(l)}, {dataIt(l.data, { day: 'numeric', month: 'long' })}</T>
             </Card>
           ))}
         </View>
-      )}
+      ) : null}
 
-      <View style={{ gap: 10 }}>
-        <View style={s.rowBetween}>
-          <T size={16} weight="displayBold" titolo>Notizie</T>
-          <View style={[s.row, { gap: 6 }]}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: news.errore ? C.coral : C.teal }} />
-            <T size={11} color={news.errore ? C.coral : C.teal}>{statoNews}</T>
+      {!sondaggiVietati() ? (
+        <Card tono="giallo" style={s.row} onPress={() => router.push('/sondaggi')}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <T size={20} weight="display">Sondaggi</T>
+            <T size={14}>Istituto per istituto, dal più recente</T>
           </View>
-        </View>
-        <FilaChip>{FILTRI.map((f) => <Chip key={f} label={f} on={filtro === f} onPress={() => setFiltro(f)} />)}</FilaChip>
-        {news.caricamento && news.notizie.length === 0 ? <ActivityIndicator color={C.yellow} style={{ marginVertical: 20 }} /> : null}
-        {notizie[0] && Date.now() - notizie[0].data.getTime() > 6 * 3600000 ? <T size={11} weight="semi" color={C.grey}>Le fonti non hanno pubblicato altro nelle ultime ore: succede di notte e nei giorni festivi.</T> : null}
-        {notizie.slice(0, 6).map((n) => <NotiziaCard key={n.id} n={n} />)}
-        {!news.caricamento && notizie.length === 0 ? (
-          <Card style={{ gap: 10 }}>
-            <T size={13} color={C.greyLight}>{news.errore ? 'Le notizie non si caricano: controlla la connessione.' : 'Nessuna notizia in questa categoria.'}</T>
-            {news.errore ? <Button label="Riprova" variant="outline" onPress={news.aggiorna} /> : null}
-          </Card>
-        ) : null}
-        {notizie.length > 6 ? <Button label={`Tutte le notizie (${news.notizie.length})`} variant="outline" onPress={() => router.push('/notizie')} /> : null}
-      </View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5 }}>
+            {[36, 24, 15].map((h) => <View key={h} style={{ width: 12, height: h, borderRadius: 5, backgroundColor: C.navy }} />)}
+          </View>
+        </Card>
+      ) : null}
 
-      <Pressable onPress={() => router.push('/info')} accessibilityRole="link" style={{ alignItems: 'center', gap: 4, paddingVertical: 8 }}>
+      <Pressable onPress={() => router.push('/info')} accessibilityRole="link" style={{ alignItems: 'center', gap: 4, paddingVertical: 10 }}>
         {AGGIORNATO ? <T size={11} weight="semi" color={C.grey}>Dati ufficiali aggiornati al {dataIt(AGGIORNATO, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</T> : null}
-        <T size={12} color={C.greyLight} style={{ textDecorationLine: 'underline' }}>Fonti, privacy e come funziona Politeca</T>
+        <T size={13} color={C.greyLight} style={{ textDecorationLine: 'underline', textAlign: 'center' }}>Fonti, privacy e come funziona Politeca</T>
       </Pressable>
     </Screen>
   );

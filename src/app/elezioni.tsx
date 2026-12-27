@@ -1,8 +1,7 @@
-import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
-import { Back, Card, LinkEsterno, Note, Screen, Section, T, Title, s, type IconName } from '@/components/ui';
+import { Back, Card, Icona, LinkEsterno, Note, Pill, Screen, Section, T, Title, s, type IconName } from '@/components/ui';
 import { ELEZIONI } from '@/data/contenuti';
 import { dataIt } from '@/data/parlamento';
 import { C } from '@/theme';
@@ -16,9 +15,9 @@ const COME: { icon: IconName; titolo: string; sub: string }[] = [
 
 function Cifra({ n, label }: { n: string; label: string }) {
   return (
-    <View style={{ flex: 1, backgroundColor: C.navy, borderRadius: 12, paddingVertical: 8, alignItems: 'center' }}>
-      <T size={24} weight="xbold">{n}</T>
-      <T size={10} color={C.greyLight}>{label}</T>
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <T size={34} weight="display" color={C.yellow}>{n}</T>
+      <T size={13} weight="semi">{label}</T>
     </View>
   );
 }
@@ -32,42 +31,42 @@ export default function Elezioni() {
   const minuti = Math.floor((ms % 3600000) / 60000);
 
   return (
-    <Screen gap={12}>
+    <Screen fondo="corallo" gap={12}>
       <Back label="Scopri" />
       <Title>Elezioni e referendum</Title>
 
-      <Card style={{ backgroundColor: C.coral, gap: 10 }}>
-        <T size={11} weight="xbold" color={C.navy} style={{ letterSpacing: 1 }}>FINE NATURALE DELLA LEGISLATURA</T>
-        <T size={18} weight="xbold" color={C.navy}>{dataIt(ELEZIONI.fineLegislatura)}</T>
+      <Card tono="scuro" style={{ gap: 14 }}>
+        <View style={{ gap: 2 }}>
+        <T size={14} weight="semi">Il Parlamento scade tra</T>
+        <T size={17} weight="xbold">{dataIt(ELEZIONI.fineLegislatura)}</T>
+        </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Cifra n={String(giorni)} label="giorni" />
           <Cifra n={String(ore).padStart(2, '0')} label="ore" />
           <Cifra n={String(minuti).padStart(2, '0')} label="minuti" />
         </View>
-        <T size={12} color={C.navy}>Le elezioni politiche si terranno al più tardi entro il {dataIt(ELEZIONI.votoEntro)}.</T>
+        <T size={13} weight="semi">Le elezioni politiche si terranno al più tardi entro il {dataIt(ELEZIONI.votoEntro)}.</T>
       </Card>
 
       <Section title="Prossimi appuntamenti" />
       {ELEZIONI.appuntamenti.map((a) => (
-        <Card key={a.titolo} padding={14} style={{ gap: 4 }}>
+        <Card key={a.titolo} style={{ gap: 6 }}>
           <View style={s.rowBetween}>
-            <T size={15} weight="xbold" style={{ flexShrink: 1 }}>{a.titolo}</T>
-            <T size={12} color={C.yellow}>{a.quando}</T>
+            <T size={17} weight="xbold" style={{ flexShrink: 1 }}>{a.titolo}</T>
+            <Pill label={a.quando} bg={C.bg} />
           </View>
-          <T size={12} weight="semi" color={C.greyLight}>{a.nota}</T>
+          <T size={14} weight="semi" color={C.greyLight}>{a.nota}</T>
         </Card>
       ))}
 
-      <Card padding={0} style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
-        <T size={11} weight="xbold" color={C.grey} style={{ letterSpacing: 1 }}>COME SI VOTA</T>
+      <Card tono="giallo" style={{ paddingBottom: 10 }}>
+        <T size={19} weight="display" titolo>Come si vota</T>
         {COME.map((c, i) => (
           <View key={c.titolo} style={[s.row, { paddingVertical: 10 }, i < COME.length - 1 && s.divider]}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(250,204,21,0.15)', alignItems: 'center', justifyContent: 'center' }}>
-              <Feather name={c.icon} size={14} color={C.yellow} />
-            </View>
+            <Icona name={c.icon} size={24} />
             <View style={{ flex: 1 }}>
-              <T size={13}>{c.titolo}</T>
-              <T size={11} weight="semi" color={C.grey}>{c.sub}</T>
+              <T size={15} weight="xbold">{c.titolo}</T>
+              <T size={13} weight="semi">{c.sub}</T>
             </View>
           </View>
         ))}

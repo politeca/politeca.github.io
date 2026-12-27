@@ -1,23 +1,26 @@
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { Card, T, s } from './ui';
 import { quanto, type Notizia } from '@/data/notizie';
 import { C } from '@/theme';
 
-const COLORE: Record<Notizia['categoria'], string> = { Governo: C.sky, Parlamento: C.yellow, Europa: C.violet, Politica: C.greyLight };
+function Testo({ n }: { n: Notizia }) {
+  return (
+    <>
+      <T size={17} weight="xbold" lines={4}>{n.titolo}</T>
+      <T size={12} weight="semi" color={C.grey}>{[n.fonte, quanto(n.data)].filter(Boolean).join(', ')}{n.categoria !== 'Politica' ? `, ${n.categoria}` : ''}</T>
+    </>
+  );
+}
 
 /** Una notizia: titolo, fonte e ora. Il tocco apre l'articolo originale sul sito della testata. */
 export function NotiziaCard({ n }: { n: Notizia }) {
+  return <Card padding={18} style={{ gap: 6 }} onPress={() => Linking.openURL(n.link)}><Testo n={n} /></Card>;
+}
+
+/** La stessa notizia come riga di un riquadro più grande. */
+export function NotiziaRiga({ n, ultima }: { n: Notizia; ultima?: boolean }) {
   return (
-    <Card padding={14} style={{ gap: 6 }} onPress={() => Linking.openURL(n.link)}>
-      <View style={s.rowBetween}>
-        <View style={[s.row, { gap: 6 }]}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: COLORE[n.categoria] }} />
-          <T size={11} color={C.grey}>{[n.fonte, quanto(n.data)].filter(Boolean).join(' · ')}</T>
-        </View>
-        <T size={10} weight="xbold" color={COLORE[n.categoria]}>{n.categoria.toUpperCase()}</T>
-      </View>
-      <T size={15} lines={4}>{n.titolo}</T>
-    </Card>
+    <Pressable accessibilityRole="link" onPress={() => Linking.openURL(n.link)} style={({ pressed }) => [{ gap: 5, paddingVertical: 14, opacity: pressed ? 0.7 : 1 }, ultima ? { paddingBottom: 2 } : s.divider]}><Testo n={n} /></Pressable>
   );
 }

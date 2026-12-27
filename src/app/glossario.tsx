@@ -1,9 +1,8 @@
-import Feather from '@expo/vector-icons/Feather';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Back, Card, Screen, SearchBox, T, Title, s } from '@/components/ui';
+import { Back, Card, Icona, Screen, SearchBox, T, Title, s } from '@/components/ui';
 import { GLOSSARIO } from '@/data/contenuti';
 import { normalizza } from '@/data/parlamento';
 import { C } from '@/theme';
@@ -18,23 +17,23 @@ export default function Glossario() {
     .filter((v) => !q || normalizza(v.parola + ' ' + v.definizione).includes(q));
 
   return (
-    <Screen gap={10}>
+    <Screen fondo="giallo" gap={10}>
       <Back label="Scopri" />
       <Title>Glossario</Title>
-      <T size={13} weight="semi" color={C.greyLight}>Le parole della politica, spiegate in due righe.</T>
+      <T size={15} weight="semi" style={{ paddingHorizontal: 4 }}>Le parole della politica, spiegate in due righe.</T>
       <SearchBox value={cerca} onChange={setCerca} placeholder="Cerca una parola" />
       {voci.map((v) => {
         const on = aperta === v.parola || Boolean(q);
         return (
-          <Card key={v.parola} padding={0}>
-            <Pressable onPress={() => setAperta(aperta === v.parola ? null : v.parola)} style={[s.rowBetween, { padding: 14 }]}>
-              <T size={15} weight="xbold" style={{ flex: 1 }}>{v.parola}</T>
-              <Feather name={on ? 'chevron-up' : 'chevron-down'} size={18} color={C.yellow} />
+          <Card key={v.parola} padding={0} tono={aperta === v.parola ? 'scuro' : undefined}>
+            <Pressable onPress={() => setAperta(aperta === v.parola ? null : v.parola)} accessibilityRole="button" accessibilityState={{ expanded: on }} style={[s.rowBetween, { padding: 18 }]}>
+              <T size={17} weight="xbold" style={{ flex: 1 }}>{v.parola}</T>
+              <Icona name={on ? 'chevron-up' : 'chevron-down'} size={22} color={C.yellow} />
             </Pressable>
             {on && (
-              <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 6 }}>
-                <T size={13} weight="semi" color={C.greyLight} style={{ lineHeight: 19 }}>{v.definizione}</T>
-                {v.fonte ? <T size={11} color={C.yellow}>{v.fonte}</T> : null}
+              <View style={{ paddingHorizontal: 18, paddingBottom: 18, gap: 8 }}>
+                <T size={14} weight="semi">{v.definizione}</T>
+                {v.fonte ? <T size={12} color={C.grey}>{v.fonte}</T> : null}
               </View>
             )}
           </Card>

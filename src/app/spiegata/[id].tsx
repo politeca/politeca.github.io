@@ -10,7 +10,7 @@ export default function Spiegata() {
   const sp = trovaSpiegazione(id);
   if (!sp) {
     return (
-      <Screen>
+      <Screen fondo="chiaro">
         <Back />
         <T size={18} weight="xbold">Spiegazione non trovata</T>
         <Button label="Vedi tutte le leggi spiegate" variant="outline" onPress={() => router.replace('/spiegate')} />
@@ -20,7 +20,7 @@ export default function Spiegata() {
   const voto = votoSpiegazione(sp);
   const legge = trovaLegge(sp.ddl);
   return (
-    <Screen gap={14}>
+    <Screen fondo="chiaro" gap={14}>
       <Back right={<Condividi testo={`${sp.titolo}: cosa cambia per te, spiegato semplice.`} percorso={`/spiegata/${sp.id}`} />} />
       <Title>{sp.titolo}</Title>
       <CosaCambia sp={sp} />

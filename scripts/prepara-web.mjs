@@ -18,8 +18,8 @@ const manifest = {
   scope: '/',
   display: 'standalone',
   orientation: 'portrait',
-  background_color: '#05070D',
-  theme_color: '#05070D',
+  background_color: '#0F172A',
+  theme_color: '#0F172A',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -30,7 +30,7 @@ await writeFile(`${DIST}/manifest.webmanifest`, JSON.stringify(manifest, null, 2
 
 const testa = `
 <meta name="description" content="${manifest.description}">
-<meta name="theme-color" content="#05070D">
+<meta name="theme-color" content="#0F172A">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -42,14 +42,16 @@ const testa = `
 <meta property="og:description" content="${manifest.description}">
 <meta property="og:image" content="https://politeca.github.io/icons/icon-512.png">
 <style>
-html,body{background:#05070D}
+html,body{background:#0F172A}
 /* Spazio da lasciare sopra (tacca, Dynamic Island, orario) e sotto (barretta di iPhone). Lo misura il telefono. */
 :root{--alto:env(safe-area-inset-top,0px);--basso:env(safe-area-inset-bottom,0px)}
 /* iPhone con la tacca, aperta dalla Home: se il telefono non desse la misura, lasciamo comunque lo spazio minimo. */
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (max-aspect-ratio:1/2){:root{--alto:max(env(safe-area-inset-top,0px),50px)}}}
 /* Passaggio tra le pagine (src/transizioni.ts): quella nuova scorre sopra, quella vecchia si sposta e si scurisce. */
-::view-transition{background:#05070D}
+::view-transition{background:#0F172A}
 ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:.38s cubic-bezier(.22,.8,.24,1) both}
+/* Il menu in basso resta fermo mentre le pagine scorrono. */
+::view-transition-group(menu){animation-duration:.2s;z-index:2}
 [data-verso=avanti]::view-transition-new(root){animation-name:pol-da-destra}
 [data-verso=avanti]::view-transition-old(root){animation-name:pol-sotto}
 [data-verso=indietro]::view-transition-old(root){animation-name:pol-a-destra;z-index:1}
@@ -104,7 +106,9 @@ const FISSE = [
   ['parlamento', 'Il Parlamento', 'Chi siede in Aula, come si dividono i gruppi e tutte le votazioni del Senato.'],
   ['politici', 'I politici', 'Deputati e senatori: presenze, voti e attività.'],
   ['test', 'Quale partito la pensa come te?', '15 proposte concrete, le posizioni documentate dei partiti e le fonti.'],
-  ['scopri', 'Scopri', 'Governo, Europa, elezioni, sondaggi, glossario e quiz.'],
+  ['vota', 'Vota tu', 'Le leggi votate davvero dal Senato: scegli tu, poi scopri com\'è andata.'],
+  ['altro', 'Tutto Politeca', 'Governo, Europa, elezioni, sondaggi, glossario e quiz.'],
+  ['scopri', 'Tutto Politeca', 'Governo, Europa, elezioni, sondaggi, glossario e quiz.'],
   ['spiegate', 'Leggi spiegate', 'Cosa cambia per te, senza parole difficili.'],
   ['anno', 'Il 2026 al Senato', 'Un anno di voti in un minuto: il più combattuto, il più condiviso, i numeri.'],
   ['leggi', 'Leggi in corso', 'A che punto sono le leggi in Parlamento.'],

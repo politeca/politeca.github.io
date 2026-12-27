@@ -1,9 +1,8 @@
-import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 
 import { NotiziaCard } from '@/components/NotiziaCard';
-import { Avatar, Back, Card, LinkEsterno, NessunDato, Note, Screen, Section, T, Title, s } from '@/components/ui';
+import { Avatar, Back, Card, Icona, LinkEsterno, NessunDato, Note, Screen, Section, T, Title, s } from '@/components/ui';
 import { GOVERNI, GOVERNO, dataIt, membroPerNome, type Ministro } from '@/data/parlamento';
 import { useNotizie } from '@/data/notizie';
 import { C } from '@/theme';
@@ -16,12 +15,12 @@ function RigaMinistro({ m, ultimo }: { m: Ministro; ultimo: boolean }) {
   const membro = membroPerNome(m.nome);
   return (
     <Pressable onPress={membro ? () => router.push(`/politico/${membro.id}`) : undefined} style={[s.row, { paddingVertical: 10 }, !ultimo && s.divider]}>
-      <Avatar initials={iniz(m.nome)} ring={m.portafoglio ? C.sky : C.violet} size={36} nome={m.nome} />
+      <Avatar initials={iniz(m.nome)} ring={m.portafoglio ? C.yellow : C.coral} size={42} nome={m.nome} />
       <View style={{ flex: 1 }}>
-        <T size={13}>{breve(m.dicastero).replace(/^./, (c) => c.toUpperCase())}</T>
-        <T size={11} weight="semi" color={C.grey}>{m.nome}{membro ? ` · ${membro.camera === 'camera' ? 'siede alla Camera' : 'siede al Senato'}` : ''}</T>
+        <T size={14} weight="xbold">{breve(m.dicastero).replace(/^./, (c) => c.toUpperCase())}</T>
+        <T size={11} weight="semi" color={C.grey}>{m.nome}{membro ? `, ${membro.camera === 'camera' ? 'siede alla Camera' : 'siede al Senato'}` : ''}</T>
       </View>
-      {membro ? <Feather name="chevron-right" size={18} color={C.grey} /> : null}
+      {membro ? <Icona name="chevron-right" size={18} color={C.grey} /> : null}
     </Pressable>
   );
 }
@@ -43,30 +42,28 @@ export default function Governo() {
       <Back label="Scopri" />
       <Title>Governo</Title>
 
-      <Card style={[s.row, { backgroundColor: C.yellow, gap: 14 }]} onPress={premier ? () => router.push(`/politico/${premier.id}`) : undefined}>
-        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' }}>
-          <T size={18} weight="xbold" color={C.yellow}>{iniz(GOVERNO.presidente)}</T>
-        </View>
+      <Card tono="giallo" style={[s.row, { gap: 16 }]} onPress={premier ? () => router.push(`/politico/${premier.id}`) : undefined}>
+        <Avatar initials={iniz(GOVERNO.presidente)} size={72} ring={C.white} nome={GOVERNO.presidente} />
         <View style={{ flex: 1 }}>
-          <T size={11} weight="xbold" color={C.navy} style={{ letterSpacing: 1 }}>PRESIDENTE DEL CONSIGLIO</T>
-          <T size={18} weight="xbold" color={C.navy}>{GOVERNO.presidente}</T>
-          {gov ? <T size={12} color={C.navy}>In carica dal {dataIt(gov.dal)} · {giorni.toLocaleString('it-IT')} giorni</T> : null}
+          <T size={13} weight="semi">Presidente del Consiglio</T>
+          <T size={22} weight="display">{GOVERNO.presidente}</T>
+          {gov ? <T size={13} weight="semi">In carica dal {dataIt(gov.dal)}, {giorni.toLocaleString('it-IT')} giorni</T> : null}
         </View>
       </Card>
 
       {GOVERNO.vicepresidenti.length > 0 && (
-        <Card padding={14} style={{ gap: 4 }}>
-          <T size={11} weight="xbold" color={C.grey} style={{ letterSpacing: 1 }}>VICEPRESIDENTI DEL CONSIGLIO</T>
-          <T size={14}>{GOVERNO.vicepresidenti.join(' · ')}</T>
+        <Card tono="corallo" style={{ gap: 4 }}>
+          <T size={13} weight="semi">Vicepresidenti del Consiglio</T>
+          <T size={18} weight="xbold">{GOVERNO.vicepresidenti.join(' e ')}</T>
         </Card>
       )}
 
-      <Card padding={0} style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
-        <T size={11} weight="xbold" color={C.grey} style={{ letterSpacing: 1 }}>MINISTRI CON PORTAFOGLIO · {conPortafoglio.length}</T>
+      <Card tono="chiaro" style={{ paddingBottom: 10 }}>
+        <T size={19} weight="display" titolo style={{ paddingBottom: 6 }}>{conPortafoglio.length} ministri con portafoglio</T>
         {conPortafoglio.map((m, i) => <RigaMinistro key={m.dicastero} m={m} ultimo={i === conPortafoglio.length - 1} />)}
       </Card>
-      <Card padding={0} style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
-        <T size={11} weight="xbold" color={C.grey} style={{ letterSpacing: 1 }}>MINISTRI SENZA PORTAFOGLIO · {senza.length}</T>
+      <Card style={{ paddingBottom: 10 }}>
+        <T size={19} weight="display" titolo style={{ paddingBottom: 6 }}>{senza.length} ministri senza portafoglio</T>
         {senza.map((m, i) => <RigaMinistro key={m.dicastero} m={m} ultimo={i === senza.length - 1} />)}
       </Card>
       <Note>Senza portafoglio: guidano un dipartimento della Presidenza del Consiglio invece di un ministero con bilancio proprio. Tocca un ministro che è anche parlamentare per aprire la sua scheda.</Note>
