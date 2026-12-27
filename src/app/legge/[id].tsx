@@ -5,7 +5,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Tappe } from '@/components/charts';
 import { CosaCambia } from '@/components/Spiegazione';
 import { Back, Button, Card, Condividi, LinkEsterno, Note, Pill, Screen, Section, StackBar, T, s } from '@/components/ui';
-import { STATO_LEGGE, approvato, dataIt, nomeVoto, trovaLegge, votiDellaLegge, percorsoLegge } from '@/data/parlamento';
+import { statoLegge, approvato, dataIt, nomeVoto, trovaLegge, votiDellaLegge, percorsoLegge } from '@/data/parlamento';
 import { spiegazioneDi } from '@/data/spiegazioni';
 import { useSeguiti } from '@/data/seguiti';
 import { C } from '@/theme';
@@ -47,7 +47,7 @@ export default function Legge() {
           {l.natura ? <Pill label={l.natura.toUpperCase()} bg={C.line} color={C.white} /> : null}
         </View>
         <T size={21} weight="displayBold" titolo style={{ lineHeight: 28 }}>{l.titolo}</T>
-        <T size={12} color={C.grey}>{STATO_LEGGE[l.stato] ?? l.stato} · {dataIt(l.data)}</T>
+        <T size={12} color={C.grey}>{statoLegge(l)} · {dataIt(l.data)}</T>
       </View>
 
       <Card style={{ gap: 12 }}>

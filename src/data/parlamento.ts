@@ -99,7 +99,7 @@ export const DATI_INCLUSI = raw as unknown as Dati;
 impostaDati(DATI_INCLUSI);
 
 /** Lo stato di una legge, tradotto dalle sigle del Senato. */
-export const STATO_LEGGE: Record<string, string> = {
+const STATO_LEGGE: Record<string, string> = {
   'esame in comm.': 'In esame in commissione',
   'in relazione': 'La commissione ha concluso e prepara la relazione',
   "concluso l'esame": 'Esame in commissione concluso',
@@ -109,7 +109,6 @@ export const STATO_LEGGE: Record<string, string> = {
   'appr. definit. Legge': 'Approvato definitivamente: è legge',
   'appr. def. non pubbl': 'Approvato definitivamente, in attesa di pubblicazione',
 };
-export const TAPPA_BREVE = ['Presentata', 'In commissione', 'In Aula', "All'altra Camera", 'È legge'];
 
 type Ramo2 = 'Camera' | 'Senato';
 const altroRamo = (r: Ramo2): Ramo2 => (r === 'Camera' ? 'Senato' : 'Camera');
@@ -137,6 +136,28 @@ export function percorsoLegge(l: Legge): { prima: Ramo2 | null; breve: string; t
   if (approvataQui) return { prima, breve, testo: arrivata ? `È partita ${DAL[altro]} e l'ha approvata anche ${IL[qui].toLowerCase().replace(/camera|senato/, (x) => x[0].toUpperCase() + x.slice(1))}.${due}` : `È partita ${DAL[qui]}, che l'ha approvata. Ora tocca ${AL[altro]}.${due}` };
   if (arrivata) return { prima, breve, testo: `È partita ${DAL[altro]}, che l'ha già approvata. Ora la esamina ${qui === 'Camera' ? 'la Camera' : 'il Senato'}, ${l.stato === "all'esame assemblea" ? 'in Aula' : 'in commissione'}.${due}` };
   return { prima, breve, testo: `Parte ${DAL[qui]}. Se viene approvata, passa ${AL[altro]}.${due}` };
+}
+
+/** Lo stato in una frase, con il nome della Camera: "In discussione nell'Aula del Senato". */
+export function statoLegge(l: Legge): string {
+  const del = l.ramo === 'Camera' ? 'della Camera' : 'del Senato';
+  switch (l.stato) {
+    case 'esame in comm.': return `In esame in commissione ${AL[l.ramo]}`;
+    case 'in relazione': return `La commissione ${del} ha concluso e prepara la relazione`;
+    case "concluso l'esame": return `Esame in commissione concluso ${AL[l.ramo]}`;
+    case "all'esame assemblea": return `In discussione nell'Aula ${del}`;
+    case 'approvato': return `Approvato ${DAL[l.ramo]}`;
+    case 'appr. con modificaz': return `Approvato con modifiche ${DAL[l.ramo]}`;
+    default: return STATO_LEGGE[l.stato] ?? l.stato;
+  }
+}
+/** La tappa in poche parole: "In Aula al Senato". */
+export function tappaBreve(l: Legge): string {
+  if (l.tappa === 4) return 'È legge';
+  if (l.tappa === 0) return `Presentata ${AL[l.ramo]}`;
+  if (l.stato === 'approvato') return `Approvata ${DAL[l.ramo]}`;
+  if (l.stato === 'appr. con modificaz') return `Torna ${AL[altroRamo(l.ramo)]}`;
+  return `${l.stato === "all'esame assemblea" ? 'In Aula' : 'In commissione'} ${AL[l.ramo]}`;
 }
 
 export const SEGGI = { camera: 400, senato: 200 };

@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { ArcoVoto } from '@/components/charts';
 import { NotiziaCard } from '@/components/NotiziaCard';
 import { Button, Card, Chip, FilaChip, Logo, NessunDato, Pill, Screen, Section, T, s } from '@/components/ui';
-import { AGGIORNATO, LEGGI, TAPPA_BREVE, VOTI_SENATO, approvato, dataIt, nomeVoto } from '@/data/parlamento';
+import { AGGIORNATO, LEGGI, tappaBreve, VOTI_SENATO, approvato, dataIt, nomeVoto } from '@/data/parlamento';
 import { quanto, useNotizie } from '@/data/notizie';
 import { useSeguiti } from '@/data/seguiti';
 import { SPIEGAZIONI, statoSpiegazione, titoloSemplice } from '@/data/spiegazioni';
@@ -106,7 +106,7 @@ export default function Oggi() {
               </View>
               <View style={{ flex: 1 }}>
                 <T size={13} lines={2}>{titoloSemplice(l.id, l.titolo)}</T>
-                <T size={11} weight="semi" color={C.grey}>{TAPPA_BREVE[l.tappa]} · {l.fase}</T>
+                <T size={11} weight="semi" color={C.grey}>{tappaBreve(l)} · {l.fase}</T>
               </View>
               {l.tappa === 4 ? <Pill label="LEGGE" bg={C.teal} /> : <Feather name="chevron-right" size={18} color={C.grey} />}
             </Card>

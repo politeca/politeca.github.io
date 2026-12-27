@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Back, Button, Card, Note, PersonRow, Pill, Presenze, Screen, Section, T, Title, s } from '@/components/ui';
-import { STATO_LEGGE, TAPPA_BREVE, VOTI_SENATO, coloreDi, dataIt, iniziali, trovaLegge, trovaMembro, votiDi } from '@/data/parlamento';
+import { statoLegge, tappaBreve, VOTI_SENATO, coloreDi, dataIt, iniziali, trovaLegge, trovaMembro, votiDi } from '@/data/parlamento';
 import { useSeguiti } from '@/data/seguiti';
 import { C } from '@/theme';
 
@@ -71,11 +71,11 @@ export default function Seguiti() {
             <T size={11} color={C.grey}>{l.fase} · {dataIt(l.data, { day: 'numeric', month: 'short' })}</T>
             <View style={[s.row, { gap: 6 }]}>
               {novita.leggi.includes(id) ? <Pill label="NOVITÀ" bg={C.coral} /> : null}
-              <T size={11} weight="xbold" color={C.yellow}>{TAPPA_BREVE[l.tappa].toUpperCase()}</T>
+              <T size={11} weight="xbold" color={C.yellow}>{tappaBreve(l).toUpperCase()}</T>
             </View>
           </View>
           <T size={14} weight="xbold" lines={3}>{l.titolo}</T>
-          <T size={11} weight="semi" color={C.grey}>{STATO_LEGGE[l.stato] ?? l.stato}</T>
+          <T size={11} weight="semi" color={C.grey}>{statoLegge(l)}</T>
         </Card>
       ) : (
         <Card key={id} padding={14} style={{ gap: 8 }}>

@@ -45,11 +45,12 @@ export function Emiciclo({ quote, colori, accesi }: { quote: number[]; colori: s
 
 /** Le tappe di una legge, con quella attuale evidenziata. "compatta" scrive solo il nome della tappa attuale. */
 export function Tappe({ current, compatta, prima }: { current: number; compatta?: boolean; prima?: 'Camera' | 'Senato' | null }) {
-  // Se si sa da dove è partita la legge, "Altra Camera" diventa il nome vero.
-  const nomi = prima ? BASE.map((n) => (n === 'Altra Camera' ? (prima === 'Camera' ? 'Al Senato' : 'Alla Camera') : n)) : BASE;
+  // Se si sa da dove è partita la legge, "Aula" e "Altra Camera" prendono il nome vero.
+  const altra = prima === 'Camera' ? 'Al Senato' : 'Alla Camera';
+  const nomi = prima ? ['Proposta', 'Commissione', `Aula\n${prima}`, altra, 'Legge'] : BASE;
   const passi = nomi.length - 1;
   return (
-    <View style={{ gap: 6 }} accessibilityLabel={`Tappa ${current + 1} di ${nomi.length}: ${nomi[current]}`}>
+    <View style={{ gap: 6 }} accessibilityLabel={`Tappa ${current + 1} di ${nomi.length}: ${nomi[current].replace('\n', ' ')}`}>
       <View style={{ height: 16, justifyContent: 'center' }}>
         <View style={{ position: 'absolute', left: '10%', right: '10%', height: 2, backgroundColor: C.line }} />
         <View style={{ position: 'absolute', left: '10%', width: `${(current / passi) * 80}%`, height: 2, backgroundColor: C.yellow }} />
@@ -61,9 +62,9 @@ export function Tappe({ current, compatta, prima }: { current: number; compatta?
           ))}
         </View>
       </View>
-      {compatta ? <T size={11} color={C.greyLight} style={{ textAlign: 'center' }}>{nomi[current]}</T> : (
+      {compatta ? <T size={11} color={C.greyLight} style={{ textAlign: 'center' }}>{nomi[current].replace('\n', ' ')}</T> : (
         <View style={{ flexDirection: 'row' }}>
-          {nomi.map((nome, i) => <T key={nome} size={9} weight={i === current ? 'xbold' : 'semi'} color={i <= current ? C.white : C.grey} lines={1} style={{ flex: 1, textAlign: 'center', letterSpacing: -0.2 }}>{nome}</T>)}
+          {nomi.map((nome, i) => <T key={nome} size={9} weight={i === current ? 'xbold' : 'semi'} color={i <= current ? C.white : C.grey} lines={nome.includes('\n') ? 2 : 1} style={{ flex: 1, textAlign: 'center', letterSpacing: -0.2 }}>{nome}</T>)}
         </View>
       )}
     </View>
