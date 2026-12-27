@@ -5,6 +5,7 @@
 // gli argomenti di chi è a favore e di chi è contrario.
 
 import { trovaLegge, votiDellaLegge } from '@/data/parlamento';
+import brevi from './brevi.json';
 
 export type Spiegazione = {
   id: string;
@@ -157,6 +158,17 @@ export const SPIEGAZIONI: Spiegazione[] = [
     ],
   },
 ];
+
+/**
+ * Spiegazione breve di ogni legge in corso (src/data/brevi.json). "f" dice su cosa si basa:
+ * il testo ufficiale del Senato, i documenti della Camera oppure solo il titolo ufficiale.
+ */
+export type Breve = { b: string; c: string; p: string[]; f: 'testo' | 'camera' | 'titolo' };
+const BREVI = brevi.leggi as unknown as Record<string, Breve>;
+export const BREVI_AL = brevi.aggiornata;
+export const breveDi = (ddl?: string | null): Breve | undefined => (ddl ? BREVI[ddl] : undefined);
+/** La frase che riassume una legge, per gli elenchi: dalla spiegazione completa o da quella breve. */
+export const inBreveDi = (ddl?: string | null) => SPIEGAZIONI.find((x) => x.ddl === ddl)?.inBreve ?? breveDi(ddl)?.b ?? null;
 
 export const trovaSpiegazione = (id?: string) => SPIEGAZIONI.find((x) => x.id === id);
 

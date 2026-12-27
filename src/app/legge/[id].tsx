@@ -67,7 +67,7 @@ export default function Legge() {
 
       <Button label={segue ? '★ La segui · tocca per smettere' : '+ Segui questa legge'} variant={segue ? 'outline' : 'primary'} onPress={() => seg.alternaLegge(l.id)} />
 
-      <CosaCambia sp={sp} />
+      <CosaCambia sp={sp} ddl={l.id} />
 
       <View style={{ gap: 8 }}>
         <Section title="Chi l'ha votata al Senato" />

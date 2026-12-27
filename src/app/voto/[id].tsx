@@ -72,7 +72,7 @@ export default function DettaglioVoto() {
       </View>
       {v.tipo === 'fiducia' ? <Note>Il Governo ha posto la questione di fiducia: chi vota sì approva il testo e conferma la fiducia al Governo. Se vince il no, il Governo deve dimettersi.</Note> : null}
 
-      <CosaCambia sp={sp} legge={v.tipo !== 'sfiducia' && Boolean(v.ddl)} />
+      <CosaCambia sp={sp} ddl={v.ddl} legge={v.tipo !== 'sfiducia' && Boolean(v.ddl)} />
 
       {haNomi ? (
         <>

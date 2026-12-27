@@ -24,6 +24,11 @@ export default function Spiegate() {
           </Card>
         );
       })}
+      <Card style={{ gap: 6 }} onPress={() => router.push('/leggi')}>
+        <T size={15} weight="xbold">Tutte le altre leggi</T>
+        <T size={13} weight="semi" color={C.greyLight}>Ogni legge in corso ha la sua spiegazione breve: cosa prevede e chi riguarda.</T>
+        <T size={12} color={C.yellow}>Apri l'elenco →</T>
+      </Card>
     </Screen>
   );
 }

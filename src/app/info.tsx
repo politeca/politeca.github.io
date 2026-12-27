@@ -48,7 +48,7 @@ export default function Info() {
         <Punto titolo="Missione" testo="È un'assenza giustificata, per esempio per un incarico di governo o un impegno istituzionale. Al Senato comprende anche i congedi." />
         <Punto titolo="Voto di fiducia" testo="Quando il Governo chiede la fiducia su una legge, chi vota sì approva insieme il testo e il Governo. Per questo lo contiamo tra i voti sulle leggi." />
         <Punto titolo="Test" testo="Confronta le tue risposte con posizioni documentate dei partiti: voti, proposte e dichiarazioni, ognuna con la sua fonte. Misura la vicinanza su quei temi, non dice chi votare." />
-        <Punto titolo="Leggi spiegate" testo="Preparate con l'aiuto dell'intelligenza artificiale e controllate sulle fonti indicate in fondo a ogni spiegazione. Per chi è a favore e chi è contrario usiamo lo stesso spazio." />
+        <Punto titolo="Leggi spiegate" testo="Preparate con l'aiuto dell'intelligenza artificiale e controllate sulle fonti indicate in fondo a ogni spiegazione. Per chi è a favore e chi è contrario usiamo lo stesso spazio. Le leggi in corso hanno una spiegazione breve, scritta sul testo ufficiale quando è disponibile; quando ci basiamo solo sul titolo, lo diciamo." />
       </Card>
 
       <Section title="Privacy" />

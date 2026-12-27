@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Tappe } from '@/components/charts';
 import { Back, Button, Card, Chip, NessunDato, Note, Screen, SearchBox, T, Title, s } from '@/components/ui';
 import { LEGGI, dataIt, normalizza, percorsoLegge } from '@/data/parlamento';
+import { inBreveDi } from '@/data/spiegazioni';
 import { useSeguiti } from '@/data/seguiti';
 import { C } from '@/theme';
 
@@ -20,7 +21,7 @@ export default function Leggi() {
     const q = normalizza(cerca.trim());
     return LEGGI.filter((l) =>
       (filtro === 'tutte' || (filtro === 'leggi' && l.tappa === 4) || (filtro === 'aula' && l.tappa === 2) || (filtro === 'governo' && l.governo) || (filtro === 'seguite' && seg.segueLegge(l.id))) &&
-      (!q || normalizza(l.titoloCompleto + ' ' + l.titolo).includes(q)));
+      (!q || normalizza(`${l.titoloCompleto} ${l.titolo} ${inBreveDi(l.id) ?? ''}`).includes(q)));
   }, [filtro, cerca, seg]);
 
   return (
@@ -41,6 +42,7 @@ export default function Leggi() {
                 <T size={10} weight="xbold" color={seg.segueLegge(l.id) ? C.yellow : C.grey}>{seg.segueLegge(l.id) ? '★ SEGUITA' : dataIt(l.data, { day: 'numeric', month: 'short' })}</T>
               </View>
               <T size={14} weight="xbold" lines={3}>{l.titolo}</T>
+              {inBreveDi(l.id) ? <T size={12} weight="semi" color={C.greyLight} lines={3}>{inBreveDi(l.id)}</T> : null}
               <Tappe current={l.tappa} prima={percorsoLegge(l).prima} />
             </Card>
           ))}
