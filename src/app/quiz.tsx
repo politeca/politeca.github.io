@@ -30,7 +30,7 @@ export default function Quiz() {
   const manda = async () => { if ((await condividi(`Ho fatto ${punti} su ${tot} al quiz di Politeca sul Parlamento. Fai di meglio?`, '/quiz')) === 'copiato') { setCopiato(true); setTimeout(() => setCopiato(false), 2000); } };
 
   return (
-    <Screen fondo="corallo" fissa gap={14}>
+    <Screen fondo="giallo" fissa gap={14}>
       <Back label="Scopri" />
       <Title>{QUIZ.titolo}</Title>
 
@@ -58,9 +58,9 @@ export default function Quiz() {
             const sbagliata = scelta === k && k !== d.giusta;
             return (
               <Pressable key={o} accessibilityRole="button" disabled={scelta !== null} onPress={() => rispondi(k)} style={{ opacity: scelta !== null && !giusta && !sbagliata ? 0.6 : 1 }}>
-                <Card tono={giusta ? 'giallo' : sbagliata ? 'notte' : 'chiaro'} padding={18} style={[s.rowBetween, { minHeight: 60 }]}>
+                <Card tono={giusta ? 'notte' : sbagliata ? 'corallo' : 'chiaro'} padding={18} style={[s.rowBetween, { minHeight: 60 }]}>
                   <T size={16} weight="xbold" style={{ flex: 1 }}>{o}</T>
-                  {giusta || sbagliata ? <Icona name={giusta ? 'check' : 'x'} size={22} /> : null}
+                  {giusta || sbagliata ? <Icona name={giusta ? 'check' : 'x'} size={22} color={C.yellow} /> : null}
                 </Card>
               </Pressable>
             );

@@ -3,20 +3,18 @@ import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Emiciclo } from '@/components/charts';
-import { Maggioranza } from '@/components/Maggioranza';
-import { Button, Card, Chip, FilaChip, NessunDato, Note, PersonRow, Presenze, Screen, SearchBox, Segmented, StackBar, T, Title, s } from '@/components/ui';
+import { Button, Card, Chip, FilaChip, GruppoChip, LinkPagina, NessunDato, Note, PersonRow, Presenze, Screen, SearchBox, Segmented, StackBar, T, Title, s } from '@/components/ui';
 import { HA_DATI, PRESENZE_CAMERA_AL, SEGGI, VOTI_SENATO, coloreDi, dataIt, gruppiDi, iniziali, membriDi, nomeVoto, normalizza, settoriDi, type Ramo } from '@/data/parlamento';
 import { fraseChiara, titoloSemplice } from '@/data/spiegazioni';
 import { C } from '@/theme';
 
-type Vista = 'magg' | 'comp' | 'membri' | 'voti';
+type Vista = 'comp' | 'membri' | 'voti';
 const PASSO = 40;
-const TITOLI: Record<Vista, string> = { magg: 'Costruisci la tua maggioranza', comp: 'Chi siede in Aula', membri: 'I parlamentari', voti: 'Tutte le votazioni' };
 
 export default function Parlamento() {
-  const params = useLocalSearchParams<{ vista?: string }>();
+  const params = useLocalSearchParams<{ vista?: string; ramo?: string }>();
   const [ramo, setRamo] = useState<Ramo>('senato');
-  const [vista, setVista] = useState<Vista>('magg');
+  const [vista, setVista] = useState<Vista>('comp');
   const [sel, setSel] = useState<number | null>(null);
   const [filtro, setFiltro] = useState<string | null>(null);
   const [cerca, setCerca] = useState('');
@@ -24,13 +22,11 @@ export default function Parlamento() {
   const [quanti, setQuanti] = useState(30);
   const [quantiMembri, setQuantiMembri] = useState(PASSO);
   const [soloFiducia, setSoloFiducia] = useState(false);
-  // Altre pagine possono aprire direttamente l'elenco delle votazioni o la maggioranza da costruire.
+  // Dalla pagina Oggi si può aprire direttamente l'elenco delle votazioni, il Senato o la Camera.
   useEffect(() => {
-    if (params.vista !== 'voti' && params.vista !== 'magg') return;
-    if (params.vista === 'voti') { setRamo('senato'); setSel(null); setFiltro(null); }
-    setVista(params.vista);
-    router.setParams({ vista: undefined });
-  }, [params.vista]);
+    if (params.vista === 'voti') { setRamo('senato'); setSel(null); setFiltro(null); setVista('voti'); } else if (params.ramo === 'camera' || params.ramo === 'senato') { setRamo(params.ramo); setSel(null); setFiltro(null); setVista('comp'); } else return;
+    router.setParams({ vista: undefined, ramo: undefined });
+  }, [params.vista, params.ramo]);
   const votiFiltrati = useMemo(
     () => VOTI_SENATO.filter((v) => (!soloFiducia || v.tipo === 'fiducia' || v.tipo === 'sfiducia') && (!cercaVoto.trim() || normalizza(`${v.titolo} ${v.titoloCompleto ?? ''} ${titoloSemplice(v.ddl, '')}`).includes(normalizza(cercaVoto.trim())))),
     [cercaVoto, soloFiducia],
@@ -51,16 +47,14 @@ export default function Parlamento() {
   const etichetta = ramo === 'camera' ? 'Deputati' : 'Senatori';
 
   return (
-    <Screen fondo="corallo" gap={12}>
-      <Title>{TITOLI[vista]}</Title>
+    <Screen fondo="chiaro" gap={12}>
+      <Title>Parlamento</Title>
       {!HA_DATI ? <NessunDato /> : (
         <>
-          <FilaChip>
-            {([['magg', 'Maggioranza'], ['comp', 'Gruppi'], ['membri', etichetta], ['voti', 'Votazioni']] as [Vista, string][]).map(([k, label]) => <Chip key={k} label={label} on={vista === k} onPress={() => setVista(k)} />)}
-          </FilaChip>
           <Segmented options={[['senato', 'Senato'], ['camera', 'Camera']]} value={ramo} onChange={cambiaRamo} />
-
-          {vista === 'magg' && <Maggioranza key={ramo} ramo={ramo} />}
+          <GruppoChip>
+            {([['comp', 'Gruppi'], ['membri', etichetta], ['voti', 'Votazioni']] as [Vista, string][]).map(([k, label]) => <Chip key={k} label={label} on={vista === k} onPress={() => setVista(k)} />)}
+          </GruppoChip>
 
           {vista === 'comp' && (
             <>
@@ -82,6 +76,7 @@ export default function Parlamento() {
                   </View>
                 </Card>
               ))}
+              <LinkPagina label="Costruisci la tua maggioranza" sub="Un gioco con i seggi veri" onPress={() => router.push('/maggioranza')} />
               <Note>Ogni pallino è un seggio. Gruppi in ordine di posto in Aula, da sinistra a destra, secondo la pianta ufficiale &quot;Dove siedono&quot;. {ramo === 'senato' ? 'Al Senato sono compresi i senatori a vita. ' : ''}Fonte: {ramo === 'camera' ? 'camera.it' : 'dati.senato.it e senato.it'}.</Note>
             </>
           )}

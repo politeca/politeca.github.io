@@ -37,12 +37,12 @@ export default function Politici() {
             <Icona name="chevron-right" size={22}  />
           </Card>
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <Card tono="corallo" style={{ flex: 1, gap: 8 }} onPress={() => router.push('/confronto')}>
+            <Card style={{ flex: 1, gap: 8 }} onPress={() => router.push('/confronto')}>
               <Icona name="sliders" size={22} color={C.coral} />
               <T size={17} weight="xbold">Confronta</T>
               <T size={11} weight="semi" color={C.grey}>Due politici a confronto</T>
             </Card>
-            <Card tono="scuro" style={{ flex: 1, gap: 8 }} onPress={() => router.push('/notifiche')}>
+            <Card style={{ flex: 1, gap: 8 }} onPress={() => router.push('/notifiche')}>
               <Icona name="star" size={22} color={C.sky} />
               <T size={17} weight="xbold">Seguiti</T>
               <T size={11} weight="semi" color={C.grey}>{seg.politici.length} politici, {seg.leggi.length} leggi</T>

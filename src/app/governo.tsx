@@ -28,7 +28,7 @@ function RigaMinistro({ m, ultimo }: { m: Ministro; ultimo: boolean }) {
 export default function Governo() {
   const news = useNotizie();
   const dalGoverno = news.notizie.filter((n) => n.fonte === 'Governo.it').slice(0, 4);
-  if (!GOVERNO) return <Screen><Back label="Scopri" /><Title>Governo</Title><NessunDato /></Screen>;
+  if (!GOVERNO) return <Screen fondo="chiaro"><Back label="Scopri" /><Title>Governo</Title><NessunDato /></Screen>;
 
   const conPortafoglio = GOVERNO.ministri.filter((m) => m.portafoglio);
   const senza = GOVERNO.ministri.filter((m) => !m.portafoglio);
@@ -38,7 +38,7 @@ export default function Governo() {
   const premier = membroPerNome(GOVERNO.presidente);
 
   return (
-    <Screen gap={12}>
+    <Screen fondo="chiaro" gap={12}>
       <Back label="Scopri" />
       <Title>Governo</Title>
 
@@ -52,13 +52,13 @@ export default function Governo() {
       </Card>
 
       {GOVERNO.vicepresidenti.length > 0 && (
-        <Card tono="corallo" style={{ gap: 4 }}>
+        <Card style={{ gap: 4 }}>
           <T size={13} weight="semi">Vicepresidenti del Consiglio</T>
           <T size={18} weight="xbold">{GOVERNO.vicepresidenti.join(' e ')}</T>
         </Card>
       )}
 
-      <Card tono="chiaro" style={{ paddingBottom: 10 }}>
+      <Card style={{ paddingBottom: 10 }}>
         <T size={19} weight="display" titolo style={{ paddingBottom: 6 }}>{conPortafoglio.length} ministri con portafoglio</T>
         {conPortafoglio.map((m, i) => <RigaMinistro key={m.dicastero} m={m} ultimo={i === conPortafoglio.length - 1} />)}
       </Card>

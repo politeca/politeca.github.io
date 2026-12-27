@@ -1,5 +1,5 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMenu } from '@/menuStato';
@@ -9,9 +9,9 @@ import { Su, T, alCambioSezione, alToccoSezione } from './ui';
 
 const VOCI: { nome: string; href: string; anche: RegExp }[] = [
   { nome: 'Oggi', href: '/', anche: /^\/?$/ },
-  { nome: 'Vota', href: '/vota', anche: /^\/vota/ },
   { nome: 'Leggi', href: '/leggi', anche: /^\/(leggi|legge|spiegat)/ },
-  { nome: 'Aula', href: '/parlamento', anche: /^\/(parlamento|voto|politic|confronto|tuo-parlamentare)/ },
+  { nome: 'Parlamento', href: '/parlamento', anche: /^\/(parlamento|voto|politic|confronto|tuo-parlamentare)/ },
+  { nome: 'Notizie', href: '/notizie', anche: /^\/notizie/ },
   { nome: 'Altro', href: '/altro', anche: /./ },
 ];
 
@@ -20,6 +20,7 @@ export function Menu() {
   const percorso = usePathname();
   const { fondo, visibile } = useMenu();
   const { bottom } = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   if (!visibile) return null;
   // Bianco sui fondi scuri e sul corallo, blu notte su bianco e giallo.
   const mio: Fondo = eScuro(fondo) || fondo === 'corallo' ? 'chiaro' : 'notte';
@@ -42,8 +43,8 @@ export function Menu() {
             const on = i === attiva;
             return (
               <Su key={v.nome} value={on ? acceso : mio}>
-                <Pressable onPress={() => vai(v.href)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? SFONDO[acceso] : 'transparent' }}>
-                  <T size={13} weight="xbold" color={C.white}>{v.nome}</T>
+                <Pressable onPress={() => vai(v.href)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flexGrow: 1, flexBasis: 'auto', paddingHorizontal: 2, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? SFONDO[acceso] : 'transparent' }}>
+                  <T size={width < 350 ? 11 : 13} weight="xbold" color={C.white} lines={1}>{v.nome}</T>
                 </Pressable>
               </Su>
             );

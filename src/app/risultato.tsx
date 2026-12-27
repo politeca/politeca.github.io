@@ -27,7 +27,7 @@ export default function Risultato() {
 
   if (date < 5 || !primo) {
     return (
-      <Screen>
+      <Screen fondo="chiaro">
         <Back label="Test" />
         <T size={26} weight="display">Rispondi ad almeno 5 domande</T>
         <T size={13} weight="semi" color={C.greyLight}>Con meno risposte il confronto con i partiti non sarebbe affidabile. Finora ne hai date {date}.</T>
@@ -37,7 +37,7 @@ export default function Risultato() {
   }
 
   return (
-    <Screen gap={12}>
+    <Screen fondo="chiaro" gap={12}>
       <Back label="Test" />
       <View>
         <T size={14} weight="semi" color={C.grey}>Il tuo risultato, {date} risposte su {PROPOSTE.length}</T>
@@ -45,7 +45,7 @@ export default function Risultato() {
         {vicini.length ? <T size={13} weight="semi" color={C.greyLight} style={{ marginTop: 6 }}>Quasi alla pari: {vicini.join(', ')}. Con differenze così piccole l'ordine conta poco.</T> : null}
       </View>
 
-      <Card tono="chiaro" style={{ gap: 14 }}>
+      <Card style={{ gap: 14 }}>
         <T size={19} weight="display" titolo>Quanto sei vicino a ogni partito</T>
         {risultato.map((r) => (
           <Pressable key={r.partito} onPress={() => setPartito(partito === r.partito ? null : r.partito)} accessibilityRole="button" accessibilityState={{ selected: partito === r.partito }} style={{ gap: 6 }}>

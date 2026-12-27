@@ -138,6 +138,11 @@ export function percorsoLegge(l: Legge): { prima: Ramo2 | null; breve: string; t
   return { prima, breve, testo: `Parte ${DAL[qui]}. Se viene approvata, passa ${AL[altro]}.${due}` };
 }
 
+/** Dove si trova adesso una legge non ancora approvata: dopo il sì di un ramo passa all'altro. */
+export const doveOra = (l: Legge): Ramo2 => (/^appr/.test(l.stato) ? altroRamo(l.ramo) : l.ramo);
+export const inAula = (l: Legge) => l.stato === "all'esame assemblea";
+export const inDiscussione = (l: Legge) => l.tappa < 4;
+
 /** Lo stato in una frase, con il nome della Camera: "In discussione nell'Aula del Senato". */
 export function statoLegge(l: Legge): string {
   const del = l.ramo === 'Camera' ? 'della Camera' : 'del Senato';

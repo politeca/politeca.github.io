@@ -107,6 +107,7 @@ const FISSE = [
   ['politici', 'I politici', 'Deputati e senatori: presenze, voti e attività.'],
   ['test', 'Quale partito la pensa come te?', '15 proposte concrete, le posizioni documentate dei partiti e le fonti.'],
   ['vota', 'Vota tu', 'Le leggi votate davvero dal Senato: scegli tu, poi scopri com\'è andata.'],
+  ['maggioranza', 'Costruisci la tua maggioranza', 'Un gioco con i seggi veri di Camera e Senato.'],
   ['altro', 'Tutto Politeca', 'Governo, Europa, elezioni, sondaggi, glossario e quiz.'],
   ['scopri', 'Tutto Politeca', 'Governo, Europa, elezioni, sondaggi, glossario e quiz.'],
   ['spiegate', 'Leggi spiegate', 'Cosa cambia per te, senza parole difficili.'],

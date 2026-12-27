@@ -62,7 +62,7 @@ export default function Vota() {
     router.setParams({ v: undefined, s: undefined });
   }, [p.v, p.s]);
 
-  const chiudi = <Tondo icona="x" etichetta="Chiudi" pieno onPress={() => router.replace('/')} />;
+  const chiudi = <Tondo icona="x" etichetta="Chiudi" pieno onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
   const testa = (
     <View style={[s.rowBetween, { paddingHorizontal: 4 }]}>
       <T size={16} weight="xbold">Vota tu</T>

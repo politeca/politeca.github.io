@@ -31,7 +31,7 @@ export default function Elezioni() {
   const minuti = Math.floor((ms % 3600000) / 60000);
 
   return (
-    <Screen fondo="corallo" gap={12}>
+    <Screen fondo="chiaro" gap={12}>
       <Back label="Scopri" />
       <Title>Elezioni e referendum</Title>
 
@@ -59,7 +59,7 @@ export default function Elezioni() {
         </Card>
       ))}
 
-      <Card tono="giallo" style={{ paddingBottom: 10 }}>
+      <Card style={{ paddingBottom: 10 }}>
         <T size={19} weight="display" titolo>Come si vota</T>
         {COME.map((c, i) => (
           <View key={c.titolo} style={[s.row, { paddingVertical: 10 }, i < COME.length - 1 && s.divider]}>

@@ -1,32 +1,35 @@
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { NotiziaCard } from '@/components/NotiziaCard';
-import { Back, Button, Card, Chip, FilaChip, Note, Screen, T, Title } from '@/components/ui';
+import { Button, Card, Chip, FilaChip, Note, Screen, T, Title, s } from '@/components/ui';
 import { FONTI, quanto, useNotizie, type Categoria } from '@/data/notizie';
 import { C } from '@/theme';
 
-const FILTRI: ('Tutte' | Categoria)[] = ['Tutte', 'Governo', 'Parlamento', 'Europa', 'Politica'];
+const FILTRI: ('Tutte' | Categoria)[] = ['Tutte', 'Parlamento', 'Governo', 'Politica', 'Europa'];
 
 export default function Notizie() {
   const news = useNotizie();
   const [filtro, setFiltro] = useState<(typeof FILTRI)[number]>('Tutte');
   const [quante, setQuante] = useState(40);
   const [fonte, setFonte] = useState<string | null>(null);
+  const [fonti, setFonti] = useState(false);
   const lista = news.notizie.filter((n) => (filtro === 'Tutte' || n.categoria === filtro) && (!fonte || n.fonte === fonte));
 
   return (
     <Screen fondo="chiaro" gap={12} onRefresh={news.aggiorna}>
-      <Back label="Oggi" />
       <Title>Notizie</Title>
       <FilaChip>
         {FILTRI.map((f) => <Chip key={f} label={f} on={filtro === f} onPress={() => setFiltro(f)} />)}
       </FilaChip>
-      <FilaChip>
+      {!fonti ? null : <FilaChip>
         <Chip label="Tutte le fonti" on={fonte === null} onPress={() => setFonte(null)} />
         {FONTI.map((f) => <Chip key={f.nome} label={f.nome} on={fonte === f.nome} onPress={() => setFonte(f.nome)} />)}
-      </FilaChip>
-      <T size={11} color={C.grey} style={{ paddingHorizontal: 4 }}>{lista.length} notizie{news.quando ? `, controllate ${quanto(news.quando)}` : ''}</T>
+      </FilaChip>}
+      <View style={[s.rowBetween, { paddingHorizontal: 4 }]}>
+        <T size={12} weight="semi" color={C.grey}>{lista.length} notizie{news.quando ? `, controllate ${quanto(news.quando)}` : ''}</T>
+        <Pressable onPress={() => { setFonti(!fonti); setFonte(null); }} accessibilityRole="button" accessibilityState={{ expanded: fonti }} hitSlop={12}><T size={13} weight="xbold" style={{ textDecorationLine: 'underline' }}>{fonti ? 'Chiudi le fonti' : 'Scegli la fonte'}</T></Pressable>
+      </View>
 
       {news.caricamento && news.notizie.length === 0 ? <ActivityIndicator color={C.yellow} style={{ marginVertical: 30 }} /> : null}
       {lista.slice(0, quante).map((n) => <NotiziaCard key={n.id} n={n} />)}

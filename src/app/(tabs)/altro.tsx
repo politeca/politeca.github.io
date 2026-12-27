@@ -2,37 +2,56 @@ import { router, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Card, Icona, PersonRow, Pill, Screen, SearchBox, Section, Su, T, Title, s, useFondo } from '@/components/ui';
+import { Card, Icona, PersonRow, Pill, Screen, SearchBox, Section, T, Title, s, type IconName } from '@/components/ui';
 import { ANNO } from '@/data/anno';
 import { GLOSSARIO } from '@/data/contenuti';
 import { LEGGI, MEMBRI, coloreDi, iniziali, normalizza } from '@/data/parlamento';
 import { fraseChiara, inBreveDi, titoloSemplice } from '@/data/spiegazioni';
-import { C, SFONDO, type Fondo } from '@/theme';
+import { C } from '@/theme';
 
-type Voce = [nome: string, href: Href, anche?: string];
-const BLOCCHI: { titolo: string; fondo: Fondo; voci: Voce[] }[] = [
-  { titolo: 'Cosa succede', fondo: 'notte', voci: [['Notizie', '/notizie'], ['Sondaggi', '/sondaggi'], ['Elezioni', '/elezioni', 'referendum voto tessera'], [`Il ${ANNO} al Senato`, '/anno', 'riepilogo cartolina'], ['Leggi in corso', '/leggi']] },
-  { titolo: 'Chi decide', fondo: 'corallo', voci: [['Politici', '/politici', 'deputati senatori'], ['Parlamento', '/parlamento', 'camera senato aula gruppi votazioni maggioranza'], ['Governo', '/governo', 'ministri premier presidente del consiglio'], ['Europa', '/europa', 'eurodeputati unione commissione'], ['Confronto', '/confronto', 'confronta due politici'], ['I tuoi parlamentari', '/tuo-parlamentare', 'regione eletti']] },
-  { titolo: 'Impara e gioca', fondo: 'giallo', voci: [['Vota tu', '/vota'], ['Test dei partiti', '/test', 'quale partito la pensa come te'], ['Quiz', '/quiz'], ['Glossario', '/glossario', 'parole'], ['Leggi spiegate', '/spiegate', 'cosa cambia per te']] },
-  { titolo: 'Per te', fondo: 'grigio', voci: [['Chi e cosa segui', '/notifiche', 'seguiti campanella novità'], ['Info e privacy', '/info', 'fonti dati come funziona']] },
+type Voce = { nome: string; sub: string; icona: IconName; href: Href; anche?: string };
+const BLOCCHI: { titolo: string; voci: Voce[] }[] = [
+  { titolo: 'Politici e istituzioni', voci: [
+    { nome: 'Cerca un politico', sub: 'Presenze, voti e proposte', icona: 'user', href: '/politici', anche: 'deputati senatori' },
+    { nome: 'I tuoi parlamentari', sub: 'Chi è stato eletto nella tua regione', icona: 'map-pin', href: '/tuo-parlamentare', anche: 'regione eletti' },
+    { nome: 'Confronto', sub: 'Due politici, uno accanto all\'altro', icona: 'sliders', href: '/confronto' },
+    { nome: 'Governo', sub: 'Presidente del Consiglio e ministri', icona: 'briefcase', href: '/governo', anche: 'premier' },
+    { nome: 'Europa', sub: 'Eurodeputati italiani e come funziona l\'Unione', icona: 'globe', href: '/europa', anche: 'commissione parlamento europeo' },
+  ] },
+  { titolo: 'Per capire meglio', voci: [
+    { nome: 'Leggi spiegate', sub: 'Le più importanti: cosa cambia per te', icona: 'file-text', href: '/spiegate' },
+    { nome: 'Glossario', sub: 'Le parole della politica in due righe', icona: 'book-open', href: '/glossario', anche: 'parole significato' },
+    { nome: 'Elezioni', sub: 'Scadenze e come si vota', icona: 'check-square', href: '/elezioni', anche: 'referendum tessera' },
+    { nome: 'Sondaggi', sub: 'Gli ultimi, istituto per istituto', icona: 'bar-chart-2', href: '/sondaggi' },
+  ] },
+  { titolo: 'Mettiti alla prova', voci: [
+    { nome: 'Vota tu', sub: 'Voti una legge vera, poi scopri com\'è andata', icona: 'thumbs-up', href: '/vota' },
+    { nome: 'Test dei partiti', sub: 'Chi la pensa più come te', icona: 'compass', href: '/test', anche: 'quale partito' },
+    { nome: 'Quiz', sub: 'Quanto ne sai del Parlamento?', icona: 'help-circle', href: '/quiz' },
+    { nome: 'Costruisci la tua maggioranza', sub: 'Un gioco con i seggi veri', icona: 'pie-chart', href: '/maggioranza' },
+    { nome: `Il ${ANNO} al Senato`, sub: 'L\'anno in un minuto, da condividere', icona: 'play-circle', href: '/anno', anche: 'riepilogo cartolina' },
+  ] },
+  { titolo: 'Politeca', voci: [
+    { nome: 'Chi e cosa segui', sub: 'I politici e le leggi che hai scelto', icona: 'bell', href: '/notifiche', anche: 'seguiti novità' },
+    { nome: 'Fonti e privacy', sub: 'Da dove vengono i dati e come funziona', icona: 'info', href: '/info' },
+  ] },
 ];
 
+/** Un riquadro con le voci una sotto l'altra, ognuna con la sua spiegazione. */
 function Voci({ voci }: { voci: Voce[] }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {voci.map(([nome, href]) => <VoceChip key={nome} nome={nome} href={href} />)}
-    </View>
-  );
-}
-const TASTO: Record<Fondo, Fondo> = { notte: 'blu', blu: 'notte', corallo: 'notte', giallo: 'notte', chiaro: 'notte', grigio: 'chiaro' };
-function VoceChip({ nome, href }: { nome: string; href: Href }) {
-  const fondo = TASTO[useFondo()];
-  return (
-    <Su value={fondo}>
-      <Pressable onPress={() => router.push(href)} accessibilityRole="link" style={({ pressed }) => ({ minHeight: 46, borderRadius: 23, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: SFONDO[fondo], opacity: pressed ? 0.8 : 1 })}>
-        <T size={14} weight="xbold">{nome}</T>
-      </Pressable>
-    </Su>
+    <Card style={{ paddingVertical: 6 }}>
+      {voci.map((v, i) => (
+        <Pressable key={v.nome} onPress={() => router.push(v.href)} accessibilityRole="link" style={({ pressed }) => [s.row, { gap: 14, paddingVertical: 13, opacity: pressed ? 0.6 : 1 }, i < voci.length - 1 && s.divider]}>
+          <Icona name={v.icona} size={22} />
+          <View style={{ flex: 1 }}>
+            <T size={15} weight="xbold">{v.nome}</T>
+            <T size={12} weight="semi" color={C.grey}>{v.sub}</T>
+          </View>
+          <Icona name="chevron-right" size={20} color={C.grey} />
+        </Pressable>
+      ))}
+    </Card>
   );
 }
 
@@ -43,7 +62,7 @@ export default function Altro() {
     if (q.length < 2) return null;
     const c = (t: string) => normalizza(t).includes(q);
     return {
-      pagine: BLOCCHI.flatMap((b) => b.voci).filter(([n, , anche]) => c(`${n} ${anche ?? ''}`)),
+      pagine: BLOCCHI.flatMap((b) => b.voci).filter((v) => c(`${v.nome} ${v.sub} ${v.anche ?? ''}`)),
       politici: MEMBRI.filter((m) => c(m.nome)).slice(0, 8),
       leggi: LEGGI.filter((l) => c(`${titoloSemplice(l.id, l.titolo)} ${inBreveDi(l.id) ?? ''}`)).slice(0, 8),
       parole: GLOSSARIO.filter((g) => c(g.parola)).slice(0, 6),
@@ -53,7 +72,7 @@ export default function Altro() {
 
   return (
     <Screen fondo="chiaro" gap={12}>
-      <Title>Tutto Politeca</Title>
+      <Title>Altro</Title>
       <SearchBox value={cerca} onChange={setCerca} placeholder="Una pagina, un nome, una legge" />
       {trovati ? (
         <>
@@ -68,10 +87,10 @@ export default function Altro() {
           {vuoto ? <T size={14} weight="semi" color={C.grey} style={{ paddingHorizontal: 4 }}>Non ho trovato niente con &quot;{cerca.trim()}&quot;.</T> : null}
         </>
       ) : BLOCCHI.map((b) => (
-        <Card key={b.titolo} tono={b.fondo} padding={20} style={{ gap: 14 }}>
-          <T size={18} weight="display" titolo>{b.titolo}</T>
+        <View key={b.titolo} style={{ gap: 10, paddingTop: 6 }}>
+          <Section title={b.titolo} />
           <Voci voci={b.voci} />
-        </Card>
+        </View>
       ))}
     </Screen>
   );

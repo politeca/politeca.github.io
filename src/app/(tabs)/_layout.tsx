@@ -6,7 +6,7 @@ import { C } from '@/theme';
 export default function TabsLayout() {
   return (
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
-      {['index', 'vota', 'leggi', 'parlamento', 'altro'].map((nome) => <Tabs.Screen key={nome} name={nome} />)}
+      {['index', 'leggi', 'parlamento', 'notizie', 'altro'].map((nome) => <Tabs.Screen key={nome} name={nome} />)}
     </Tabs>
   );
 }

@@ -31,7 +31,7 @@ export default function Info() {
       <T size={15} weight="semi" style={{ paddingHorizontal: 4 }}>Politeca spiega la politica italiana in modo semplice. È un progetto indipendente: non è legato a partiti, istituzioni o testate, e non dice a nessuno cosa pensare.</T>
 
       <Section title="Da dove vengono i dati" />
-      <Card tono="giallo" style={{ paddingVertical: 8 }}>
+      <Card style={{ paddingVertical: 8 }}>
         {DATI.map(([cosa, fonte, url], i) => (
           <Pressable key={cosa} accessibilityRole="link" onPress={() => Linking.openURL(url)} style={[{ paddingVertical: 10, gap: 2 }, i < DATI.length - 1 && s.divider]}>
             <T size={15} weight="xbold">{cosa}</T>
@@ -53,7 +53,7 @@ export default function Info() {
       </Card>
 
       <Section title="Privacy" />
-      <Card tono="scuro" style={{ gap: 14 }}>
+      <Card style={{ gap: 14 }}>
         <Punto titolo="Niente account" testo="Non chiediamo nome, email o altri dati, e non mostriamo pubblicità." />
         <Punto titolo="Le tue scelte restano da te" testo="Le risposte del test, le scelte di Vota tu e l'elenco di chi segui sono salvati solo su questo dispositivo. Noi non li vediamo. Puoi cancellarli dalle pagine in cui li trovi." />
         <Punto titolo="Statistiche" testo={GOATCOUNTER ? 'Contiamo quante volte viene aperta ogni pagina con GoatCounter, senza cookie e senza riconoscere le persone.' : 'Non usiamo cookie né strumenti che seguono le persone.'} />

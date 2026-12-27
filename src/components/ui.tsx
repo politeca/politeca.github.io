@@ -362,6 +362,20 @@ export function NessunDato() {
   );
 }
 
+/** Riga che porta a un'altra pagina dell'app, con una spiegazione di cosa si trova. */
+export function LinkPagina({ label, sub, icona, onPress }: { label: string; sub?: string; icona?: IconName; onPress: () => void }) {
+  return (
+    <Card padding={16} style={s.row} onPress={onPress}>
+      {icona ? <Icona name={icona} size={22} /> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <T size={15} weight="xbold">{label}</T>
+        {sub ? <T size={12} weight="semi" color={C.grey}>{sub}</T> : null}
+      </View>
+      <Icona name="chevron-right" size={20} color={C.grey} />
+    </Card>
+  );
+}
+
 /** Riga che apre una pagina ufficiale fuori dall'app. */
 export function LinkEsterno({ label, sub, onPress }: { label: string; sub?: string; onPress: () => void }) {
   return (

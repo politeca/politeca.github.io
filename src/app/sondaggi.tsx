@@ -42,7 +42,7 @@ export default function Sondaggi() {
   useEffect(() => { carica(); }, [carica]);
   if (sondaggiVietati()) {
     return (
-      <Screen gap={12}>
+      <Screen fondo="chiaro" gap={12}>
         <Back label="Scopri" />
         <Title>Sondaggi</Title>
         <Card style={{ gap: 8 }}>
@@ -58,7 +58,7 @@ export default function Sondaggi() {
   const altri = Math.max(0, 100 - v.partiti.reduce((a, x) => a + x.valore, 0));
 
   return (
-    <Screen gap={12} onRefresh={() => carica(10000)}>
+    <Screen fondo="chiaro" gap={12} onRefresh={() => carica(10000)}>
       <Back label="Scopri" />
       <Title>Sondaggi</Title>
       <T size={13} weight="semi" color={C.greyLight} style={{ paddingHorizontal: 4 }}>Scegli l'istituto: il primo è sempre il più recente.</T>
@@ -67,7 +67,7 @@ export default function Sondaggi() {
         <Chip label="Media" extra={breve(SONDAGGI.data)} on={attivo === 'media'} onPress={() => setScelto('media')} />
       </FilaChip>
 
-      <Card tono="chiaro" style={{ gap: 13 }}>
+      <Card style={{ gap: 13 }}>
         <View style={{ gap: 2 }}>
           <T size={17} weight="xbold">{v.titolo}</T>
           <T size={12} weight="semi" color={C.grey}>{v.sotto}</T>
@@ -102,7 +102,7 @@ export default function Sondaggi() {
         </Card>
       ) : null}
 
-      <Card tono="giallo" style={{ gap: 8 }}>
+      <Card style={{ gap: 8 }}>
         <T size={19} weight="display">Come si legge un sondaggio</T>
         <T size={14} weight="semi">È una stima, non un risultato. Ogni sondaggio ha un margine di errore di qualche punto: due partiti più vicini di così sono di fatto alla pari. Per questo conviene guardare più istituti, o la media, invece di un numero solo.</T>
       </Card>

@@ -17,8 +17,6 @@ const ISTITUZIONI = [
   { nome: 'Consiglio europeo', testo: "Riunisce i capi di Stato o di governo: per l'Italia il Presidente del Consiglio. Decide le priorità politiche dell'Unione, ma non fa le leggi." },
 ];
 
-const TONI = ['giallo', 'chiaro', 'corallo', 'blu'] as const;
-
 export default function Europa() {
   const [vista, setVista] = useState<'pe' | 'news' | 'come'>('pe');
   const [filtro, setFiltro] = useState<string | null>(null);
@@ -32,20 +30,20 @@ export default function Europa() {
   const notizieUe = news.notizie.filter((n) => n.categoria === 'Europa').slice(0, 12);
 
   return (
-    <Screen gap={12}>
+    <Screen fondo="chiaro" gap={12}>
       <Back label="Scopri" />
       <Title>Europa</Title>
-      <Segmented options={[['pe', 'Eurodeputati'], ['news', 'Notizie UE'], ['come', 'Come funziona']]} value={vista} onChange={setVista} />
+      <Segmented options={[['pe', 'Eurodeputati'], ['news', 'Notizie UE'], ['come', 'Cos\'è l\'Ue']]} value={vista} onChange={setVista} />
 
       {vista === 'pe' && (EURODEPUTATI.length === 0 ? <NessunDato /> : (
         <>
-          <Card style={{ gap: 14 }}>
+          <Card tono="scuro" style={{ gap: 14 }}>
             <Emiciclo gruppi={gruppi} accesi={gruppi.map((g) => !filtro || g.sigla === filtro)}><T size={38} weight="display">{filtro ? lista.length : EURODEPUTATI.length}</T></Emiciclo>
             <T size={15} weight="xbold" style={{ textAlign: 'center' }}>{filtro ? gruppi.find((g) => g.sigla === filtro)?.nome : 'eurodeputati eletti in Italia'}</T>
             <T size={11} weight="semi" color={C.grey} style={{ textAlign: 'center' }}>Gruppi europei nell'ordine in cui siedono a Strasburgo</T>
           </Card>
           {gruppi.map((g) => (
-            <Card key={g.sigla} padding={14} tono={filtro === g.sigla ? 'chiaro' : undefined} style={s.row} onPress={() => setFiltro(filtro === g.sigla ? null : g.sigla)}>
+            <Card key={g.sigla} padding={14} tono={filtro === g.sigla ? 'scuro' : undefined} style={s.row} onPress={() => setFiltro(filtro === g.sigla ? null : g.sigla)}>
               <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: g.colore }} />
               <View style={{ flex: 1 }}>
                 <T size={14} weight="xbold">{g.nome}</T>
@@ -81,8 +79,8 @@ export default function Europa() {
         </>
       )}
 
-      {vista === 'come' && ISTITUZIONI.map((x, i) => (
-        <Card key={x.nome} tono={TONI[i % 4]} style={{ gap: 8 }}>
+      {vista === 'come' && ISTITUZIONI.map((x) => (
+        <Card key={x.nome} style={{ gap: 8 }}>
           <T size={19} weight="display">{x.nome}</T>
           <T size={14} weight="semi">{x.testo}</T>
         </Card>
