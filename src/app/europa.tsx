@@ -30,7 +30,7 @@ export default function Europa() {
   const notizieUe = news.notizie.filter((n) => n.categoria === 'Europa').slice(0, 12);
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back label="Scopri" />
       <Title>Europa</Title>
       <Segmented options={[['pe', 'Eurodeputati'], ['news', 'Notizie UE'], ['come', 'Cos\'è l\'Ue']]} value={vista} onChange={setVista} />

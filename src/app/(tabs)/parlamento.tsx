@@ -47,7 +47,7 @@ export default function Parlamento() {
   const etichetta = ramo === 'camera' ? 'Deputati' : 'Senatori';
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Title>Parlamento</Title>
       {!HA_DATI ? <NessunDato /> : (
         <>

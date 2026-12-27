@@ -24,7 +24,7 @@ export default function DettaglioVoto() {
 
   if (!v) {
     return (
-      <Screen fondo="chiaro">
+      <Screen>
         <Back />
         <T size={24} weight="display">Votazione non trovata</T>
         <T size={13} color={C.grey}>Forse i dati sono stati aggiornati.</T>
@@ -45,7 +45,7 @@ export default function DettaglioVoto() {
   const scegli = (k: Esito4) => { setScelta(k); setQuanti(PASSO); };
 
   return (
-    <Screen fondo="chiaro" gap={14}>
+    <Screen gap={14}>
       <Back right={<Condividi testo={`${v.titolo}: ${v.esito} al Senato con ${v.favorevoli} sì, ${v.contrari} no e ${v.astenuti} astenuti. Guarda chi ha votato come.`} percorso={`/voto/${v.id}`} />} />
       <View style={{ gap: 10 }}>
         <View style={[s.row, { gap: 8, flexWrap: 'wrap' }]}>

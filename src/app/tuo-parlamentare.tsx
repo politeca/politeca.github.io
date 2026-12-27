@@ -15,7 +15,7 @@ export default function TuoParlamentare() {
   const proporzionali = eletti.filter((m) => !/- U\d/.test(m.collegio ?? ''));
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back label="Politici" />
       <Title>I tuoi parlamentari</Title>
       <T size={15} weight="semi" style={{ paddingHorizontal: 4 }}>Scegli la tua regione e scopri chi è stato eletto lì al Senato.</T>

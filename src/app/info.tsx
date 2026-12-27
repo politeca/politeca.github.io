@@ -25,7 +25,7 @@ function Punto({ titolo, testo }: { titolo: string; testo: string }) {
 
 export default function Info() {
   return (
-    <Screen fondo="chiaro" gap={14}>
+    <Screen gap={14}>
       <Back />
       <Title>Come funziona Politeca</Title>
       <T size={15} weight="semi" style={{ paddingHorizontal: 4 }}>Politeca spiega la politica italiana in modo semplice. È un progetto indipendente: non è legato a partiti, istituzioni o testate, e non dice a nessuno cosa pensare.</T>

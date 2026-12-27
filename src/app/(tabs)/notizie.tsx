@@ -17,7 +17,7 @@ export default function Notizie() {
   const lista = news.notizie.filter((n) => (filtro === 'Tutte' || n.categoria === filtro) && (!fonte || n.fonte === fonte));
 
   return (
-    <Screen fondo="chiaro" gap={12} onRefresh={news.aggiorna}>
+    <Screen gap={12} onRefresh={news.aggiorna}>
       <Title>Notizie</Title>
       <FilaChip>
         {FILTRI.map((f) => <Chip key={f} label={f} on={filtro === f} onPress={() => setFiltro(f)} />)}

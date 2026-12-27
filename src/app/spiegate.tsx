@@ -6,7 +6,7 @@ import { C } from '@/theme';
 
 export default function Spiegate() {
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back label="Scopri" />
       <Title>Leggi spiegate</Title>
       <T size={14} weight="semi" color={C.greyLight} style={{ paddingHorizontal: 4 }}>Le leggi di cui si parla di più, senza parole difficili: cosa cambia, per chi, e cosa dice chi è a favore e chi è contrario.</T>

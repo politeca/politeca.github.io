@@ -56,7 +56,7 @@ export function CosaCambia({ sp, legge = true, ddl, tono = 'giallo' }: { sp?: Sp
   return (
     <>
       <Card tono={tono} style={{ gap: 14 }}>
-        <Pill label={statoSpiegazione(sp) === 'È LEGGE' ? 'È legge' : 'In Parlamento'} outline style={{ alignSelf: 'flex-start' }} />
+        <Pill label={statoSpiegazione(sp) === 'È LEGGE' ? 'È legge' : 'In Parlamento'} bg={C.bg} style={{ alignSelf: 'flex-start' }} />
         <T size={21} weight="display" titolo>Cosa cambia per te</T>
         <T size={16} weight="xbold">{sp.inBreve}</T>
         <Punti punti={sp.punti} />

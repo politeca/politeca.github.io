@@ -21,7 +21,7 @@ export default function Politici() {
   }, [ramo, cerca]);
 
   return (
-    <Screen fondo="chiaro" gap={14}>
+    <Screen gap={14}>
       <Back />
       <Title>Politici</Title>
       <SearchBox value={cerca} onChange={(t) => { setCerca(t); setQuanti(PASSO); }} placeholder="Cerca per nome, gruppo o regione" />

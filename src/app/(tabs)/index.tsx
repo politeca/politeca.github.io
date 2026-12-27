@@ -29,7 +29,7 @@ export default function Oggi() {
   const senzaNotizie = Boolean(news.errore) && !news.notizie.length;
 
   return (
-    <Screen fondo="chiaro" onRefresh={news.aggiorna}>
+    <Screen onRefresh={news.aggiorna}>
       <View style={[s.rowBetween, { paddingHorizontal: 4 }]}>
         <View style={{ gap: 2, flex: 1 }}>
           <View style={[s.row, { gap: 6 }]}><Logo size={20} /><T size={13} weight="semi" color={C.grey}>{oggi.charAt(0).toUpperCase() + oggi.slice(1)}</T></View>
@@ -85,7 +85,7 @@ export default function Oggi() {
       <View style={{ gap: 12, paddingTop: 12 }}>
         <Section title="Notizie" link="Tutte" onLink={() => router.push('/notizie')} />
         <Card style={{ paddingVertical: 8 }}>
-          {news.caricamento && !news.notizie.length ? <ActivityIndicator color={C.navy} style={{ marginVertical: 24 }} /> : null}
+          {news.caricamento && !news.notizie.length ? <ActivityIndicator color={C.yellow} style={{ marginVertical: 24 }} /> : null}
           {notizie.map((n, i) => <NotiziaRiga key={n.id} n={n} ultima={i === notizie.length - 1} />)}
           {!news.caricamento && !news.notizie.length ? <T size={14} weight="semi" style={{ paddingVertical: 14 }}>{news.errore ? 'Le notizie non si caricano: controlla la connessione.' : 'Nessuna notizia in questo momento.'}</T> : null}
           {senzaNotizie ? <Button label="Riprova" variant="outline" style={{ marginBottom: 10 }} onPress={news.aggiorna} /> : null}

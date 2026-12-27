@@ -31,7 +31,7 @@ export default function Elezioni() {
   const minuti = Math.floor((ms % 3600000) / 60000);
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back label="Scopri" />
       <Title>Elezioni e referendum</Title>
 

@@ -59,7 +59,7 @@ export default function SchedaPolitico() {
 
   if (!m) {
     return (
-      <Screen fondo="chiaro">
+      <Screen>
         <Back />
         <T size={24} weight="display">Parlamentare non trovato</T>
         <T size={13} color={C.grey}>Potrebbe non essere più in carica.</T>
@@ -87,7 +87,7 @@ export default function SchedaPolitico() {
   const cambia = (f: () => void) => { f(); setQuanti(20); };
 
   return (
-    <Screen fondo="chiaro" gap={14}>
+    <Screen gap={14}>
       <Back right={
         <View style={[s.row, { gap: 8 }]}>
           <Condividi testo={`${m.nome} (${m.gruppo}): presenze${senato ? ', voti e proposte' : ''} su Politeca.`} percorso={`/politico/${m.id}`} />

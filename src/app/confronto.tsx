@@ -70,10 +70,10 @@ export default function Confronto() {
   const uguali = entrambi.filter((v) => v.a === v.b).length;
   const mostrati = soloDiversi ? entrambi.filter((v) => v.a !== v.b) : stessi;
 
-  if (!HA_DATI) return <Screen fondo="chiaro"><Back /><Title>Confronto</Title><NessunDato /></Screen>;
+  if (!HA_DATI) return <Screen><Back /><Title>Confronto</Title><NessunDato /></Screen>;
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back />
       <Title>Confronto</Title>
       <View style={[s.row, { alignItems: 'stretch' }]}>

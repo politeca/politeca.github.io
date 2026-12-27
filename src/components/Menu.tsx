@@ -22,9 +22,8 @@ export function Menu() {
   const { bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   if (!visibile) return null;
-  // Bianco sui fondi scuri e sul corallo, blu notte su bianco e giallo.
-  const mio: Fondo = eScuro(fondo) || fondo === 'corallo' ? 'chiaro' : 'notte';
-  const acceso: Fondo = mio === 'chiaro' ? 'notte' : 'giallo';
+  const mio: Fondo = eScuro(fondo) ? 'blu' : 'notte';
+  const acceso: Fondo = 'giallo';
   const attiva = VOCI.findIndex((v) => v.anche.test(percorso));
 
   const vai = (href: string) => {

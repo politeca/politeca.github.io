@@ -25,7 +25,7 @@ export default function Seguiti() {
   const nuoviVoti = VOTI_SENATO.slice(0, novita.voti);
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back />
       <Title>Chi e cosa segui</Title>
       <T size={13} weight="semi" color={C.greyLight} style={{ paddingHorizontal: 4 }}>I politici e le leggi che segui, con le ultime novità. L'elenco è salvato solo su questo dispositivo.</T>

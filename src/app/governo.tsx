@@ -28,7 +28,7 @@ function RigaMinistro({ m, ultimo }: { m: Ministro; ultimo: boolean }) {
 export default function Governo() {
   const news = useNotizie();
   const dalGoverno = news.notizie.filter((n) => n.fonte === 'Governo.it').slice(0, 4);
-  if (!GOVERNO) return <Screen fondo="chiaro"><Back label="Scopri" /><Title>Governo</Title><NessunDato /></Screen>;
+  if (!GOVERNO) return <Screen><Back label="Scopri" /><Title>Governo</Title><NessunDato /></Screen>;
 
   const conPortafoglio = GOVERNO.ministri.filter((m) => m.portafoglio);
   const senza = GOVERNO.ministri.filter((m) => !m.portafoglio);
@@ -38,7 +38,7 @@ export default function Governo() {
   const premier = membroPerNome(GOVERNO.presidente);
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back label="Scopri" />
       <Title>Governo</Title>
 

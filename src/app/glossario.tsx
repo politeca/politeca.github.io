@@ -17,7 +17,7 @@ export default function Glossario() {
     .filter((v) => !q || normalizza(v.parola + ' ' + v.definizione).includes(q));
 
   return (
-    <Screen fondo="chiaro" gap={10}>
+    <Screen gap={10}>
       <Back label="Scopri" />
       <Title>Glossario</Title>
       <T size={15} weight="semi" style={{ paddingHorizontal: 4 }}>Le parole della politica, spiegate in due righe.</T>

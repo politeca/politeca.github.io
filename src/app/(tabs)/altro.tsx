@@ -71,7 +71,7 @@ export default function Altro() {
   const vuoto = trovati && !trovati.pagine.length && !trovati.politici.length && !trovati.leggi.length && !trovati.parole.length;
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Title>Altro</Title>
       <SearchBox value={cerca} onChange={setCerca} placeholder="Una pagina, un nome, una legge" />
       {trovati ? (

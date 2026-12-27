@@ -27,7 +27,7 @@ export default function Legge() {
 
   if (!l) {
     return (
-      <Screen fondo="chiaro">
+      <Screen>
         <Back />
         <T size={24} weight="display">Legge non trovata</T>
         <Button label="Vedi tutte le leggi in corso" onPress={() => router.dismissTo('/leggi')} />
@@ -42,7 +42,7 @@ export default function Legge() {
   const titolo = sp?.titolo ?? l.titolo;
 
   return (
-    <Screen fondo="chiaro">
+    <Screen>
       <Back right={
         <View style={[s.row, { gap: 8 }]}>
           <Condividi testo={`${l.titolo}: a che punto è la legge e cosa cambia.`} percorso={`/legge/${l.id}`} />

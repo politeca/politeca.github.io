@@ -164,7 +164,7 @@ export function Section({ title, link, onLink }: { title: string; link?: string;
 /** Tasto tondo con una sola icona. */
 export function Tondo({ icona, etichetta, onPress, size = 44, pieno, children }: { icona: IconName; etichetta: string; onPress?: () => void; size?: number; pieno?: boolean; children?: ReactNode }) {
   const qui = useFondo();
-  const fondo: Fondo = pieno ? (eScuro(qui) ? 'chiaro' : 'notte') : SOPRA[qui];
+  const fondo: Fondo = pieno && !eScuro(qui) ? 'notte' : SOPRA[qui];
   return (
     <Su value={fondo}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etichetta} style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: SFONDO[fondo], alignItems: 'center', justifyContent: 'center' }, premuto(pressed)]}>
@@ -206,7 +206,7 @@ export function Card({ children, style, onPress, padding = 20, tono }: { childre
 /** Riquadro dentro un riquadro, per mettere in evidenza un pezzo di testo. */
 export function Riquadro({ children, style, tono }: { children: ReactNode; style?: StyleProp<ViewStyle>; tono?: Fondo }) {
   const qui = useFondo();
-  const fondo = tono ?? SOPRA[qui];
+  const fondo = tono ?? (qui === 'giallo' ? 'notte' : SOPRA[qui]);
   return <Su value={fondo}><View style={[{ backgroundColor: SFONDO[fondo], borderRadius: 20, padding: 16, gap: 4 }, style]}>{children}</View></Su>;
 }
 

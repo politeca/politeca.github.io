@@ -27,7 +27,7 @@ export default function Risultato() {
 
   if (date < 5 || !primo) {
     return (
-      <Screen fondo="chiaro">
+      <Screen>
         <Back label="Test" />
         <T size={26} weight="display">Rispondi ad almeno 5 domande</T>
         <T size={13} weight="semi" color={C.greyLight}>Con meno risposte il confronto con i partiti non sarebbe affidabile. Finora ne hai date {date}.</T>
@@ -37,7 +37,7 @@ export default function Risultato() {
   }
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Back label="Test" />
       <View>
         <T size={14} weight="semi" color={C.grey}>Il tuo risultato, {date} risposte su {PROPOSTE.length}</T>

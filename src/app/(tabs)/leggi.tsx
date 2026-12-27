@@ -32,7 +32,7 @@ export default function Leggi() {
     : [['tutte', 'Tutte'], ['governo', 'Del Governo'], ['seguite', 'Seguite']];
 
   return (
-    <Screen fondo="chiaro" gap={12}>
+    <Screen gap={12}>
       <Title>Leggi</Title>
       {LEGGI.length === 0 ? <NessunDato /> : (
         <>

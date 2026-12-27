@@ -42,7 +42,7 @@ export default function Sondaggi() {
   useEffect(() => { carica(); }, [carica]);
   if (sondaggiVietati()) {
     return (
-      <Screen fondo="chiaro" gap={12}>
+      <Screen gap={12}>
         <Back label="Scopri" />
         <Title>Sondaggi</Title>
         <Card style={{ gap: 8 }}>
@@ -58,7 +58,7 @@ export default function Sondaggi() {
   const altri = Math.max(0, 100 - v.partiti.reduce((a, x) => a + x.valore, 0));
 
   return (
-    <Screen fondo="chiaro" gap={12} onRefresh={() => carica(10000)}>
+    <Screen gap={12} onRefresh={() => carica(10000)}>
       <Back label="Scopri" />
       <Title>Sondaggi</Title>
       <T size={13} weight="semi" color={C.greyLight} style={{ paddingHorizontal: 4 }}>Scegli l'istituto: il primo è sempre il più recente.</T>
