@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, F, LARGHEZZA_MAX } from '@/theme';
 import { alCambioSezione, type IconName } from '@/components/ui';
+import { conTransizione } from '@/transizioni';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Oggi', icon: 'file-text' },
@@ -22,7 +23,14 @@ export default function TabsLayout() {
   const sotto = Platform.OS === 'web' ? ('max(14px, calc(var(--basso, 0px) - 8px))' as unknown as number) : Math.max(14, bottom - 8);
   return (
     <Tabs
-      screenListeners={({ navigation }) => ({ tabPress: () => { if (!navigation.isFocused()) alCambioSezione.forEach((f) => f()); } })}
+      screenListeners={({ navigation, route }) => ({
+        tabPress: (e) => {
+          if (navigation.isFocused()) return;
+          if (Platform.OS !== 'web') { alCambioSezione.forEach((f) => f()); return; }
+          e.preventDefault(); // sul sito cambiamo sezione noi, con una dissolvenza
+          conTransizione('sezione', () => { alCambioSezione.forEach((f) => f()); navigation.navigate(route.name); });
+        },
+      })}
       screenOptions={{
         headerShown: false,
         tabBarLabelPosition: 'below-icon',

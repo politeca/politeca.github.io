@@ -14,6 +14,7 @@ import { InstallaBanner } from '@/components/InstallaBanner';
 import { caricaDatiSalvati, scaricaDatiNuovi } from '@/data/aggiornamento';
 import { alDatiNuovi } from '@/data/aggiornaTutto';
 import { C } from '@/theme';
+import { attivaTransizioni, indirizzoCambiato } from '@/transizioni';
 
 export default function RootLayout() {
   const [loaded] = useFonts({ Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Unbounded_700Bold, Unbounded_800ExtraBold });
@@ -21,6 +22,12 @@ export default function RootLayout() {
   const [versione, setVersione] = useState(0);
   const [inAttesa, setInAttesa] = useState(false);
   const percorso = usePathname();
+
+  useEffect(() => {
+    indirizzoCambiato();
+    const t = setTimeout(attivaTransizioni, 0);
+    return () => clearTimeout(t);
+  }, [percorso, loaded, pronto]);
 
   // Sito: conta le pagine viste (contatore senza cookie, attivo solo se configurato in src/config.ts).
   useEffect(() => {

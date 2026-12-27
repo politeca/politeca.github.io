@@ -29,7 +29,7 @@
     "scheme": "politeca",
     "backgroundColor": "#0F172A",
     "plugins": [
-      "expo-router"
+      ["expo-router", { "asyncRoutes": false }]
     ]
   }
 }

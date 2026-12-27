@@ -47,6 +47,20 @@ html,body{background:#05070D}
 :root{--alto:env(safe-area-inset-top,0px);--basso:env(safe-area-inset-bottom,0px)}
 /* iPhone con la tacca, aperta dalla Home: se il telefono non desse la misura, lasciamo comunque lo spazio minimo. */
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (max-aspect-ratio:1/2){:root{--alto:max(env(safe-area-inset-top,0px),50px)}}}
+/* Passaggio tra le pagine (src/transizioni.ts): quella nuova scorre sopra, quella vecchia si sposta e si scurisce. */
+::view-transition{background:#05070D}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:.38s cubic-bezier(.22,.8,.24,1) both}
+[data-verso=avanti]::view-transition-new(root){animation-name:pol-da-destra}
+[data-verso=avanti]::view-transition-old(root){animation-name:pol-sotto}
+[data-verso=indietro]::view-transition-old(root){animation-name:pol-a-destra;z-index:1}
+[data-verso=indietro]::view-transition-new(root){animation-name:pol-da-sotto}
+[data-verso=sezione]::view-transition-new(root){animation:pol-appare .2s ease-out both}
+[data-verso=sezione]::view-transition-old(root){animation:none}
+@keyframes pol-da-destra{from{transform:translateX(100%)}}
+@keyframes pol-a-destra{to{transform:translateX(100%)}}
+@keyframes pol-sotto{to{transform:translateX(-25%);filter:brightness(.45)}}
+@keyframes pol-da-sotto{from{transform:translateX(-25%);filter:brightness(.45)}}
+@keyframes pol-appare{from{opacity:0}}
 </style>
 ${goat ? `<script data-goatcounter="https://${goat}.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>` : ''}
 `;

@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Image, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { condividiImmagine, disegnaCartolina } from '@/cartolina';
@@ -9,6 +9,7 @@ import { ALTO_WEB, Back, Bordo, Button, Condividi, NessunDato, Screen, T } from 
 import { ANNO, riepilogoAnno, type Riepilogo } from '@/data/anno';
 import { dataIt } from '@/data/parlamento';
 import { C, LARGHEZZA_MAX } from '@/theme';
+import { schermataPronta } from '@/transizioni';
 
 /** Numero che sale da zero al valore finale, rallentando. Senza animazioni se il telefono chiede di ridurle. */
 function useSalita(fine: number, ms: number, fermo: boolean) {
@@ -198,6 +199,7 @@ export default function Anno() {
   const [i, setI] = useState(0);
   const [fermo, setFermo] = useState(false);
   const scorri = useRef<ComponentRef<typeof ScrollView>>(null);
+  useLayoutEffect(() => { schermataPronta(); }, []);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setFermo).catch(() => {}); }, []);
   if (!r) return <Screen><Back /><NessunDato /></Screen>;
 

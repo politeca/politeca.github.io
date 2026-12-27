@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { router, useNavigation, type Href } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -10,6 +10,7 @@ import { aggiornaTutto } from '@/data/aggiornaTutto';
 import { useFoto } from '@/data/foto';
 import type { Presenze as DatiPresenze, VotoEspresso } from '@/data/parlamento';
 import { C, F, LARGHEZZA_MAX } from '@/theme';
+import { schermataPronta } from '@/transizioni';
 import { TiraPerAggiornare } from './TiraPerAggiornare';
 
 export type IconName = keyof typeof Feather.glyphMap;
@@ -41,6 +42,7 @@ export function Screen({ children, gap = 16, onRefresh, fissa }: {
 }) {
   const [gira, setGira] = useState(false);
   const aggiorna = () => aggiornaTutto(onRefresh);
+  useLayoutEffect(() => { schermataPronta(); }, []);
   // Toccando un'icona della barra in basso si riparte sempre dall'inizio della pagina:
   // con uno scorrimento morbido se ci sei già sopra, subito se arrivi da un'altra sezione.
   const scorri = useRef<ComponentRef<typeof ScrollView>>(null);
