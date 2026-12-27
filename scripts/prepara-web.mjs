@@ -92,6 +92,7 @@ const FISSE = [
   ['test', 'Quale partito la pensa come te?', '15 proposte concrete, le posizioni documentate dei partiti e le fonti.'],
   ['scopri', 'Scopri', 'Governo, Europa, elezioni, sondaggi, glossario e quiz.'],
   ['spiegate', 'Leggi spiegate', 'Cosa cambia per te, senza parole difficili.'],
+  ['anno', 'Il 2026 al Senato', 'Un anno di voti in un minuto: il più combattuto, il più condiviso, i numeri.'],
   ['leggi', 'Leggi in corso', 'A che punto sono le leggi in Parlamento.'],
   ['governo', 'Il Governo', 'Presidente del Consiglio e ministri.'],
   ['europa', "L'Italia in Europa", 'Gli eurodeputati italiani e come funziona l\'Unione europea.'],

@@ -30,8 +30,8 @@ export const alCambioSezione = new Set<() => void>();
 
 // Sul sito la misura della tacca la dà il CSS (scripts/prepara-web.mjs): quella calcolata da
 // react-native-safe-area-context nel browser resta a zero e la testata finirebbe sotto l'orario.
-const Bordo = (Platform.OS === 'web' ? View : SafeAreaView) as typeof SafeAreaView;
-const ALTO_WEB = Platform.OS === 'web' ? ({ paddingTop: 'var(--alto, 0px)' } as unknown as ViewStyle) : null;
+export const Bordo = (Platform.OS === 'web' ? View : SafeAreaView) as typeof SafeAreaView;
+export const ALTO_WEB = Platform.OS === 'web' ? ({ paddingTop: 'var(--alto, 0px)' } as unknown as ViewStyle) : null;
 
 /** Contenitore di ogni schermata: sfondo blu notte e scorrimento. */
 export function Screen({ children, gap = 16, onRefresh, fissa }: {

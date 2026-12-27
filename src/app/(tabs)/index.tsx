@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { ArcoVoto } from '@/components/charts';
 import { NotiziaCard } from '@/components/NotiziaCard';
 import { Button, Card, Chip, FilaChip, Logo, NessunDato, Pill, Screen, Section, T, s } from '@/components/ui';
+import { ANNO, riepilogoAnno } from '@/data/anno';
 import { AGGIORNATO, LEGGI, tappaBreve, VOTI_SENATO, approvato, dataIt, nomeVoto } from '@/data/parlamento';
 import { quanto, useNotizie } from '@/data/notizie';
 import { useSeguiti } from '@/data/seguiti';
@@ -44,6 +45,17 @@ export default function Oggi() {
         <T size={12} color={C.grey} style={{ letterSpacing: 1.2 }}>{oggi}</T>
         <T size={38} weight="display" titolo style={{ letterSpacing: -1.4 }}>Oggi in{'\n'}<T size={38} weight="display" color={C.yellow} style={{ letterSpacing: -1.4 }}>politica.</T></T>
       </View>
+
+      {new Date() < new Date('2027-02-01') && riepilogoAnno() ? (
+        <Card style={{ backgroundColor: C.yellow, flexDirection: 'row', alignItems: 'center', gap: 14 }} onPress={() => router.push('/anno')}>
+          <View style={{ flex: 1 }}>
+            <T size={11} weight="xbold" color={C.navy} style={{ letterSpacing: 1.2 }}>NOVITÀ</T>
+            <T size={18} weight="displayBold" color={C.navy}>Il {ANNO} al Senato</T>
+            <T size={12} weight="semi" color={C.navy}>Un anno di voti in un minuto, da condividere.</T>
+          </View>
+          <Feather name="play-circle" size={34} color={C.navy} />
+        </Card>
+      ) : null}
 
       {ultimo ? (
         <View style={{ gap: 10 }}>

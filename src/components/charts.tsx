@@ -75,8 +75,8 @@ export function Tappe({ current, compatta, prima }: { current: number; compatta?
  * L'aula del Senato a pallini per una votazione: ogni pallino è un senatore,
  * colorato con il suo voto, nell'ordine in cui siedono i gruppi (sinistra → destra).
  */
-export function ArcoVoto({ idVoto, larghezza: massima = 330, favorevoli = 0, contrari = 0, astenuti = 0 }: {
-  idVoto: string; larghezza?: number; favorevoli?: number; contrari?: number; astenuti?: number;
+export function ArcoVoto({ idVoto, larghezza: massima = 330, favorevoli = 0, contrari = 0, astenuti = 0, accesi = 1 }: {
+  idVoto: string; accesi?: number; /* 0-1: quanta parte dell'aula si è già accesa */ larghezza?: number; favorevoli?: number; contrari?: number; astenuti?: number;
 }) {
   const { perGruppo } = useMemo(() => dettaglioVoto(idVoto), [idVoto]);
   const larghezza = Math.min(massima, useWindowDimensions().width - 80);
@@ -116,7 +116,7 @@ export function ArcoVoto({ idVoto, larghezza: massima = 330, favorevoli = 0, con
   return (
     <View style={{ width: larghezza, height: r1 + 4 + dot / 2, alignSelf: 'center' }} accessibilityRole="image" accessibilityLabel={`Aula: ${favorevoli} sì, ${contrari} no`}>
       {punti.map((p, i) => (
-        <View key={i} style={{ position: 'absolute', left: p.x - dot / 2, top: p.y - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: colori[i] }} />
+        <View key={i} style={{ position: 'absolute', left: p.x - dot / 2, top: p.y - dot / 2, width: dot, height: dot, borderRadius: dot / 2, backgroundColor: i < tot * accesi ? colori[i] : C.assente }} />
       ))}
     </View>
   );

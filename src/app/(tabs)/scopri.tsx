@@ -9,6 +9,7 @@ import { LEGGI, percorsoLegge } from '@/data/parlamento';
 import { C } from '@/theme';
 
 const SEZIONI: { titolo: string; sub: string; icon: IconName; color: string; href: Href }[] = [
+  { titolo: 'Il 2026 al Senato', sub: 'L\'anno in un minuto', icon: 'play-circle', color: C.yellow, href: '/anno' },
   { titolo: 'Leggi spiegate', sub: 'Cosa cambia per te', icon: 'zap', color: C.coral, href: '/spiegate' },
   { titolo: 'Governo', sub: 'Premier e ministri', icon: 'briefcase', color: C.yellow, href: '/governo' },
   { titolo: 'Leggi in corso', sub: 'A che punto sono', icon: 'file-text', color: C.teal, href: '/leggi' },
