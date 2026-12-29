@@ -4,9 +4,10 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { CalcolaImu, DDL_IMU } from '@/components/CalcolaImu';
 import { Tappe } from '@/components/charts';
+import { VotoInArrivo } from '@/components/VotoInArrivo';
 import { CosaCambia } from '@/components/Spiegazione';
 import { Back, Button, Card, Condividi, LinkEsterno, Note, Screen, Section, StackBar, T, s } from '@/components/ui';
-import { statoLegge, dataIt, nomeVoto, trovaLegge, votiDellaLegge, percorsoLegge } from '@/data/parlamento';
+import { inAula, votiInArrivo, statoLegge, dataIt, nomeVoto, trovaLegge, votiDellaLegge, percorsoLegge } from '@/data/parlamento';
 import { spiegazioneDi } from '@/data/spiegazioni';
 import { useSeguiti } from '@/data/seguiti';
 import { C } from '@/theme';
@@ -36,6 +37,7 @@ export default function Legge() {
   }
   const segue = seg.segueLegge(l.id);
   const voti = votiDellaLegge(l.id);
+  const inArrivo = votiInArrivo(l.id);
   const via = percorsoLegge(l);
   const sp = spiegazioneDi(l.id, l.titoloCompleto);
   const imu = l.id === DDL_IMU;
@@ -74,6 +76,7 @@ export default function Legge() {
 
       <View style={{ gap: 12, paddingTop: 6 }}>
         <Section title="Chi l'ha votata al Senato" />
+        {inArrivo.map((a) => <VotoInArrivo key={a.ddl} a={a} />)}
         {voti.length ? voti.map((v) => (
           <Card key={v.id} tono="scuro" style={{ gap: 12 }} onPress={() => router.push(`/voto/${v.id}`)}>
             <View style={{ flexDirection: 'row', gap: 22 }}>
@@ -87,8 +90,8 @@ export default function Legge() {
               <T size={13} weight="xbold" color={C.yellow}>Chi ha votato</T>
             </View>
           </Card>
-        )) : (
-          <T size={14} weight="semi" color={C.greyLight} style={{ paddingHorizontal: 4 }}>{l.tappa === 4 ? 'Il dettaglio del voto al Senato su questa legge non è disponibile.' : 'Il Senato non ha ancora votato questa legge in Aula. Quando succede, qui vedi chi ha votato sì, no o si è astenuto.'}</T>
+        )) : inArrivo.length ? null : (
+          <T size={14} weight="semi" color={C.greyLight} style={{ paddingHorizontal: 4 }}>{l.tappa === 4 ? 'Il dettaglio del voto al Senato su questa legge non è disponibile.' : 'Il Senato non ha ancora votato questa legge in Aula. Quando succede, qui vedi chi ha votato sì, no o si è astenuto.'}{inAula(l) ? " Se l'Aula ha votato da poco, l'esito compare appena il Senato lo pubblica: può volerci qualche ora." : ''}</T>
         )}
       </View>
 

@@ -3,8 +3,9 @@ import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Emiciclo } from '@/components/charts';
+import { VotoInArrivo } from '@/components/VotoInArrivo';
 import { Button, Card, Chip, FilaChip, GruppoChip, LinkPagina, NessunDato, Note, PersonRow, Presenze, Screen, SearchBox, Segmented, StackBar, T, Title, s } from '@/components/ui';
-import { HA_DATI, PRESENZE_CAMERA_AL, SEGGI, VOTI_SENATO, coloreDi, dataIt, gruppiDi, iniziali, membriDi, nomeVoto, normalizza, settoriDi, type Ramo } from '@/data/parlamento';
+import { HA_DATI, PRESENZE_CAMERA_AL, SEGGI, VOTI_SENATO, coloreDi, dataIt, gruppiDi, iniziali, membriDi, nomeVoto, normalizza, settoriDi, votiInArrivo, type Ramo } from '@/data/parlamento';
 import { fraseChiara, titoloSemplice } from '@/data/spiegazioni';
 import { C } from '@/theme';
 
@@ -108,6 +109,7 @@ export default function Parlamento() {
                   </FilaChip>
                 ) : null}
                 <T size={13} style={{ paddingHorizontal: 4 }}>{votiFiltrati.length.toLocaleString('it-IT')} votazioni. Tocca per vedere chi ha votato come</T>
+                {cercaVoto || soloFiducia ? null : votiInArrivo().map((a) => <VotoInArrivo key={a.ddl} a={a} titolo />)}
                 {votiFiltrati.slice(0, quanti).map((v) => (
                   <Card key={v.id} tono="scuro" style={{ gap: 10 }} onPress={() => router.push(`/voto/${v.id}`)}>
                     <T size={15} weight="xbold" lines={4}>{fraseChiara(v.ddl, v.titolo)}</T>

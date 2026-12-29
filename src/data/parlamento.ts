@@ -1,6 +1,7 @@
 // Dati VERI di Camera e Senato.
 // Il file parlamento.json viene creato da "npm run dati" (scripts/aggiorna-dati.mjs).
 
+import { ANTICIPI, type Anticipo } from './anticipi';
 import raw from './parlamento.json';
 
 export type Presenze = { presente: number; missione: number; assente: number; votazioni: number; base?: string };
@@ -92,7 +93,11 @@ export function impostaDati(d: Dati) {
   if (!DETTAGLIO_COMPLETO) MEMBRI = MEMBRI.map((m) => (m.presenze?.base === 'voti finali' ? { ...m, presenze: null } : m));
   GOVERNO = d.governo ?? null;
   EURODEPUTATI = [...(d.europa?.membri ?? [])].sort((a, b) => a.cognome.localeCompare(b.cognome, 'it'));
-  LEGGI = d.leggi ?? [];
+  // Un voto già certo vale subito, finché l'archivio ufficiale non arriva allo stesso punto.
+  LEGGI = (d.leggi ?? []).map((l) => {
+    const a = ANTICIPI.find((x) => x.ddl === l.id && l.tappa <= x.tappa && l.stato !== x.stato && l.data <= x.data && !/^appr/.test(l.stato));
+    return a ? { ...l, stato: a.stato, tappa: a.tappa, data: a.data } : l;
+  }).sort((a, b) => b.data.localeCompare(a.data));
   cacheGruppi.clear();
 }
 export const DATI_INCLUSI = raw as unknown as Dati;
@@ -130,7 +135,8 @@ export function percorsoLegge(l: Legge): { prima: Ramo2 | null; breve: string; t
   const breve = prima ? `Partita ${DAL[prima]}` : `Tornata ${AL[qui]}`;
   const due = costituzionale ? ' Cambia la Costituzione, quindi Camera e Senato devono votarla due volte ciascuno.' : '';
 
-  if (l.tappa === 4) return { prima, breve, testo: prima ? `È partita ${DAL[prima]}. ${IL[qui]} ha dato l'ultimo sì.` : `È passata più volte tra Camera e Senato. ${IL[qui]} ha dato l'ultimo sì.` };
+  const manca = l.stato === 'appr. def. non pubbl' ? ' Per entrare in vigore serve ancora la firma del Presidente della Repubblica e la pubblicazione in Gazzetta Ufficiale.' : '';
+  if (l.tappa === 4) return { prima, breve, testo: (prima ? `È partita ${DAL[prima]}. ${IL[qui]} ha dato l'ultimo sì.` : `È passata più volte tra Camera e Senato. ${IL[qui]} ha dato l'ultimo sì.`) + manca };
   if (giri) return { prima, breve, testo: approvataQui ? `È già passata più volte tra Camera e Senato. L'ultimo sì è arrivato ${DAL[qui]}.${due}` : `Era già passata ${DAL[qui]} ed è tornata qui dopo il voto ${qui === 'Camera' ? 'del Senato' : 'della Camera'}.${due}` };
   if (modificata) return { prima, breve, testo: `È partita ${DAL[altro]}. ${IL[qui]} l'ha approvata cambiando il testo: ora torna ${AL[altro]}, che deve votare le modifiche.${due}` };
   if (approvataQui) return { prima, breve, testo: arrivata ? `È partita ${DAL[altro]} e l'ha approvata anche ${IL[qui].toLowerCase().replace(/camera|senato/, (x) => x[0].toUpperCase() + x.slice(1))}.${due}` : `È partita ${DAL[qui]}, che l'ha approvata. Ora tocca ${AL[altro]}.${due}` };
@@ -158,6 +164,7 @@ export function statoLegge(l: Legge): string {
 }
 /** La tappa in poche parole: "In Aula al Senato". */
 export function tappaBreve(l: Legge): string {
+  if (l.stato === 'appr. def. non pubbl') return 'Approvata definitivamente';
   if (l.tappa === 4) return 'È legge';
   if (l.tappa === 0) return `Presentata ${AL[l.ramo]}`;
   if (l.stato === 'approvato') return `Approvata ${DAL[l.ramo]}`;
@@ -170,6 +177,10 @@ export const trovaLegge = (id?: string) => LEGGI.find((l) => l.id === id);
 export const trovaVoto = (id?: string) => VOTI_SENATO.find((v) => v.id === id);
 /** Votazioni finali al Senato che riguardano una legge (stesso codice ddl). */
 export const votiDellaLegge = (idDdl?: string) => (idDdl ? VOTI_SENATO.filter((v) => v.ddl === idDdl) : []);
+
+/** I voti finali già avvenuti ma non ancora presenti nei dati ufficiali. */
+export const votiInArrivo = (idDdl?: string): Anticipo[] =>
+  ANTICIPI.filter((a) => (!idDdl || a.ddl === idDdl) && !VOTI_SENATO.some((v) => v.ddl === a.ddl && v.data >= a.data && (v.tipo ?? 'finale') === 'finale'));
 
 /** Cerca un parlamentare con lo stesso nome (per collegare ministri e scheda). */
 export const membroPerNome = (nome: string) => {

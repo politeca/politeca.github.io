@@ -3,9 +3,10 @@ import { ActivityIndicator, Pressable, View, useWindowDimensions } from 'react-n
 
 import { NotiziaRiga } from '@/components/NotiziaCard';
 import { SchedaLegge } from '@/components/SchedaLegge';
+import { VotoInArrivo } from '@/components/VotoInArrivo';
 import { Button, Card, Icona, Logo, NessunDato, Screen, Section, StackBar, Su, T, Tondo, s } from '@/components/ui';
 import { quanto, useNotizie } from '@/data/notizie';
-import { AGGIORNATO, LEGGI, VOTI_SENATO, approvato, dataIt, inDiscussione, membriDi, type Legge } from '@/data/parlamento';
+import { AGGIORNATO, LEGGI, VOTI_SENATO, approvato, dataIt, inDiscussione, membriDi, votiInArrivo, type Legge } from '@/data/parlamento';
 import { useSeguiti } from '@/data/seguiti';
 import { SPIEGAZIONI, breveDi, fraseChiara } from '@/data/spiegazioni';
 import { C } from '@/theme';
@@ -58,6 +59,7 @@ export default function Oggi() {
       {VOTI_SENATO.length ? (
         <View style={{ gap: 12, paddingTop: 12 }}>
           <Section title="Appena votate" link="Tutte" onLink={() => router.push('/parlamento?vista=voti')} />
+          {votiInArrivo().map((a) => <VotoInArrivo key={a.ddl} a={a} titolo />)}
           <Card tono="scuro" style={{ paddingVertical: 8 }}>
             {VOTI_SENATO.slice(0, 3).map((v, i) => (
               <Pressable key={v.id} accessibilityRole="link" onPress={() => router.push(`/voto/${v.id}`)} style={({ pressed }) => [{ gap: 9, paddingVertical: 14, opacity: pressed ? 0.7 : 1 }, i < 2 && s.divider]}>

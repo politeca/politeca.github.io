@@ -1,5 +1,5 @@
 // Indirizzi del sito di Politeca su GitHub Pages (repository "politeca.github.io" dell'account "politeca").
-// I file li aggiornano da soli i lavori automatici di GitHub: dati del Parlamento ogni 6 ore,
+// I file li aggiornano da soli i lavori automatici di GitHub: dati del Parlamento ogni 3 ore,
 // notizie ogni 15 minuti circa. Se l'indirizzo non risponde, l'app usa i dati inclusi.
 export const SITO = 'https://politeca.github.io';
 export const URL_DATI = `${SITO}/dati/parlamento.json`;

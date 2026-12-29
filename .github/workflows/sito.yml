@@ -1,6 +1,6 @@
 # Costruisce e pubblica il sito di Politeca su https://politeca.github.io
 # - a ogni modifica del codice (push);
-# - ogni 6 ore, dopo aver scaricato i dati ufficiali di Parlamento, Governo ed Europa.
+# - ogni 3 ore, dopo aver scaricato i dati ufficiali di Parlamento, Governo ed Europa.
 name: Sito e dati
 
 on:
@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 
 permissions:

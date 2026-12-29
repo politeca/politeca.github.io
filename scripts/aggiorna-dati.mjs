@@ -507,13 +507,13 @@ async function leggi() {
 }
 
 // ---------- tutto insieme ----------
-/** Con --se-vecchi: non scarica nulla se i dati sono già completi e hanno meno di 5 ore. */
+/** Con --se-vecchi: non scarica nulla se i dati sono già completi e hanno meno di due ore e mezza. */
 async function recenti() {
   try {
     const d = JSON.parse(await readFile(OUT, 'utf8'));
     const s = d.senato;
     const completi = s?.voti?.[0]?.tipo && s.membri.every((m) => !m.voti.includes('?')) && s.membri.every((m) => m.attivita?.commissioni && m.attivita.firmate !== null) && !s.voti.some((v) => v.tipo === 'fiducia' && !v.ddl && numeroDdl(v.titolo));
-    return Boolean(completi) && Date.now() - new Date(d.aggiornato).getTime() < 5 * 3600000;
+    return Boolean(completi) && Date.now() - new Date(d.aggiornato).getTime() < 2.5 * 3600000;
   } catch { return false; }
 }
 async function main() {
