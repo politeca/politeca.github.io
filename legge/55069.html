@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Istituzione del servizio civile per pensionate e pensionati attivi · Politeca</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <meta name="theme-color" content="#0F172A">
+<link rel="icon" href="/favicon.ico"/>
+<meta name="description" content="A che punto è la legge e cosa cambia.">
+<meta name="theme-color" content="#0F172A">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Politeca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Istituzione del servizio civile per pensionate e pensionati attivi">
+<meta property="og:description" content="A che punto è la legge e cosa cambia.">
+<meta property="og:image" content="https://politeca.github.io/icons/icon-512.png">
+<style>
+html,body{background:#0F172A}
+/* Spazio da lasciare sopra (tacca, Dynamic Island, orario) e sotto (barretta di iPhone). Lo misura il telefono. */
+:root{--alto:env(safe-area-inset-top,0px);--basso:env(safe-area-inset-bottom,0px)}
+/* iPhone con la tacca, aperta dalla Home: se il telefono non desse la misura, lasciamo comunque lo spazio minimo. */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (max-aspect-ratio:1/2){:root{--alto:max(env(safe-area-inset-top,0px),50px)}}}
+/* Passaggio tra le pagine (src/transizioni.ts): quella nuova scorre sopra, quella vecchia si sposta e si scurisce. */
+::view-transition{background:#0F172A}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:.38s cubic-bezier(.22,.8,.24,1) both}
+/* Il menu in basso resta fermo mentre le pagine scorrono. */
+::view-transition-group(menu){animation-duration:.2s;z-index:2}
+[data-verso=avanti]::view-transition-new(root){animation-name:pol-da-destra}
+[data-verso=avanti]::view-transition-old(root){animation-name:pol-sotto}
+[data-verso=indietro]::view-transition-old(root){animation-name:pol-a-destra;z-index:1}
+[data-verso=indietro]::view-transition-new(root){animation-name:pol-da-sotto}
+[data-verso=sezione]::view-transition-new(root){animation:pol-appare .2s ease-out both}
+[data-verso=sezione]::view-transition-old(root){animation:none}
+@keyframes pol-da-destra{from{transform:translateX(100%)}}
+@keyframes pol-a-destra{to{transform:translateX(100%)}}
+@keyframes pol-sotto{to{transform:translateX(-25%);filter:brightness(.45)}}
+@keyframes pol-da-sotto{from{transform:translateX(-25%);filter:brightness(.45)}}
+@keyframes pol-appare{from{opacity:0}}
+</style>
+<script data-goatcounter="https://politeca.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="//gc.zgo.at/count.js"></script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/_expo/static/js/web/entry-bc14aa3db46ad6cf02abfe0475be5754.js" defer></script>
+</body>
+</html>

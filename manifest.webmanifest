@@ -1,0 +1,30 @@
+{
+  "name": "Politeca",
+  "short_name": "Politeca",
+  "description": "La politica, finalmente chiara. Voti, presenze e leggi del Parlamento, spiegati semplici.",
+  "lang": "it",
+  "start_url": "/?origine=home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
